@@ -1,7 +1,7 @@
 [project]
-name = "hw2"
+name = "hw3"
 version = "0.1.0"
-description = "Template for HW2."
+description = "Template for HW3."
 authors = [
     {name = "Herman Tarasau",email = "quarriedstone@gmail.com"}
 ]
@@ -11,7 +11,7 @@ dependencies = [
 ]
 
 [tool.poetry]
-packages = [{include = "hw2", from = "src"}]
+packages = [{include = "hw3", from = "src"}]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
