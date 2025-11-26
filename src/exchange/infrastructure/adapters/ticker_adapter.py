@@ -1,9 +1,9 @@
-from sqlalchemy.orm import Session
 from sqlalchemy import exists
+from sqlalchemy.orm import Session
 
-import src.exchange.domain.exceptions.tickers as ticker_errors
-from src.exchange.infrastructure.db_models.tickers import TickerDB
-from src.exchange.services.models.tickers import TickerBase
+import exchange.domain.exceptions.tickers as ticker_errors
+from exchange.infrastructure.db_models.tickers import TickerDB
+from exchange.services.models.tickers import TickerBase
 
 
 class TickerAdapter:
@@ -30,14 +30,14 @@ class TickerAdapter:
         if not ticker:
             raise ticker_errors.TickerNotFoundError(name)
         return ticker
-    
+
     def delete_ticker(self, ticker: TickerDB) -> None:
         """Delete the provided ticker from the system."""
         self.db.delete(ticker)
 
     def get_active_tickers(self) -> list[TickerDB]:
         """Get all the tickers that were not yet deleted."""
-        return self.db.query(TickerDB).filter(TickerDB.id_deleted == False).all()
+        return self.db.query(TickerDB).filter(TickerDB.id_deleted.is_not(True)).all()
 
     def _assert_event_not_exits(self, name: str) -> None:
         """Verify that the event with such name does not exist."""

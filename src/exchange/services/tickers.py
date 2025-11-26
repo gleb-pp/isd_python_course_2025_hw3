@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 
-from src.exchange.infrastructure.adapters.ticker_adapter import TickerAdapter
-from src.exchange.services.models.common import Success
-from src.exchange.services.models.tickers import TickerBase
+from exchange.infrastructure.adapters.ticker_adapter import TickerAdapter
+from exchange.services.models.common import Success
+from exchange.services.models.tickers import TickerBase
 
 
 class TickerService:
@@ -26,6 +26,6 @@ class TickerService:
         return Success(success=True)
 
     def get_active_tickers(self) -> list[TickerBase]:
-        """Get the list of available tickers in the system"""
+        """Get the list of available tickers in the system."""
         tickers = self.tickers.get_active_tickers()
         return [TickerBase.model_validate(tick) for tick in tickers]

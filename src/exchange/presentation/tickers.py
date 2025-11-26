@@ -1,11 +1,13 @@
 from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from src.exchange.db import get_db
-from src.exchange.services.models.tickers import TickerBase
-from src.exchange.services.models.common import Success
-import src.exchange.domain.exceptions.tickers as ticker_errors
-from src.exchange.services.tickers import TickerService
+
+import exchange.domain.exceptions.tickers as ticker_errors
+from exchange.db import get_db
+from exchange.services.models.common import Success
+from exchange.services.models.tickers import TickerBase
+from exchange.services.tickers import TickerService
 
 router = APIRouter(
     prefix="/tickers",
@@ -36,6 +38,7 @@ async def remove_ticker(
     ticker_name: str,
     db: Annotated[Session, Depends(get_db)],
 ) -> Success:
+    """Remove the ticker with the provided name from the system."""
     service = TickerService(db)
     try:
         return service.remove_ticker(ticker_name)
@@ -47,5 +50,6 @@ async def remove_ticker(
 async def get_active_tickers(
     db: Annotated[Session, Depends(get_db)],
 ) -> list[TickerBase]:
+    """Get the list of active tickers (that were not deleted yet)."""
     service = TickerService(db)
     return service.get_active_tickers()
