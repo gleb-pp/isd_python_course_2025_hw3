@@ -1,6 +1,18 @@
 version: '3.8'
 
 services:
+  postgres:
+    image: postgres:16
+    container_name: exchange_postgres
+    environment:
+      POSTGRES_DB: exchange_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
   kafka:
     image: confluentinc/cp-kafka:7.8.0
     hostname: kafka
@@ -60,3 +72,6 @@ services:
 networks:
   kafka-net:
     driver: bridge
+
+volumes:
+  pgdata:

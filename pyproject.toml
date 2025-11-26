@@ -3,15 +3,35 @@ name = "hw3"
 version = "0.1.0"
 description = "Template for HW3."
 authors = [
-    {name = "Herman Tarasau",email = "quarriedstone@gmail.com"}
+    {name = "Herman Tarasau",email = "quarriedstone@gmail.com"},
+    {name = "Gleb Popov",email = "g.popov@innopolis.university"},
 ]
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "pydantic>=2.12.3",
+    "fastapi>=0.120.0",
+    "psycopg2-binary>=2.9.10",
+    "fastapi>=0.115.12",
+    "fastapi-cli>=0.0.7",
+    "passlib>=1.7.4",
+    "python-jose>=3.5.0",
+    "bcrypt>=4.0.1",
+    "regex>=2024.11.6",
+    "sqlalchemy>=2.0.44",
+    "types-passlib>=1.7.7.20250602",
+    "types-python-jose>=3.5.0.20250531",
+    "types-regex>=2025.10.23.20251023",
+    "httpx>=0.28.1",
+    "pydantic-settings>=2.11.0",
 ]
 
 [tool.poetry]
-packages = [{include = "hw3", from = "src"}]
+packages = [
+    {include = "exchange", from = "src"},
+    {include = "bot", from = "src"},
+    {include = "shared", from = "src"},
+]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
