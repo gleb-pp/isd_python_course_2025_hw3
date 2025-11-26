@@ -24,3 +24,8 @@ class TickerService:
         self.tickers.delete_ticker(ticker)
         self.db.commit()
         return Success(success=True)
+
+    def get_active_tickers(self) -> list[TickerBase]:
+        """Get the list of available tickers in the system"""
+        tickers = self.tickers.get_active_tickers()
+        return [TickerBase.model_validate(tick) for tick in tickers]

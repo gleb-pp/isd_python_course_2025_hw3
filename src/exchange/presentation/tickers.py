@@ -41,3 +41,11 @@ async def remove_ticker(
         return service.remove_ticker(ticker_name)
     except ticker_errors.TickerNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
+
+
+@router.get("/")
+async def get_active_tickers(
+    db: Annotated[Session, Depends(get_db)],
+) -> list[TickerBase]:
+    service = TickerService(db)
+    return service.get_active_tickers()
