@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import func, false
+from sqlalchemy import false, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 

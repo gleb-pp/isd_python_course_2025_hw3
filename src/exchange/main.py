@@ -6,16 +6,14 @@ from fastapi import FastAPI
 import exchange.presentation.tickers
 from exchange.db import create_tables
 
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Create database tables on application startup."""
     create_tables()
     yield
 
-app = FastAPI(
-    title="Биржа",
-    version="1.0",
-    lifespan=lifespan
-)
+
+app = FastAPI(title="Биржа", version="1.0", lifespan=lifespan)
 
 app.include_router(exchange.presentation.tickers.router)
