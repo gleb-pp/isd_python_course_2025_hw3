@@ -24,6 +24,17 @@ class TickerAdapter:
         self.db.flush()
         return ticker
 
+    def get_ticker(self, name: str) -> TickerDB:
+        """Find the ticker with the provided name in the system."""
+        ticker = self.db.query(TickerDB).filter(TickerDB.name == name).first()
+        if not ticker:
+            raise ticker_errors.TickerNotFoundError(name)
+        return ticker
+    
+    def delete_ticker(self, ticker: TickerDB) -> None:
+        """Delete the provided ticker from the system."""
+        self.db.delete(ticker)
+
     def _assert_event_not_exits(self, name: str) -> None:
         """Verify that the event with such name does not exist."""
         already_exists = self.db.query(exists().where(TickerDB.name == name)).scalar()

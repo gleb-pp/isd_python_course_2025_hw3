@@ -17,3 +17,10 @@ class TickerService:
         self.tickers.create_ticker(ticker_base)
         self.db.commit()
         return Success(success=True)
+
+    def remove_ticker(self, name: str) -> Success:
+        """Remove the ticker with the provided name."""
+        ticker = self.tickers.get_ticker(name)
+        self.tickers.delete_ticker(ticker)
+        self.db.commit()
+        return Success(success=True)

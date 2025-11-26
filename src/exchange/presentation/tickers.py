@@ -29,3 +29,15 @@ async def create_ticker(
         return service.create_ticker(ticker_base)
     except ticker_errors.TickerExistsError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from e
+
+
+@router.delete("/{ticker_name}")
+async def remove_ticker(
+    ticker_name: str,
+    db: Annotated[Session, Depends(get_db)],
+) -> Success:
+    service = TickerService(db)
+    try:
+        return service.remove_ticker(ticker_name)
+    except ticker_errors.TickerNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
