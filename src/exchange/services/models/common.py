@@ -1,7 +1,7 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class Success(BaseModel):
     """Indicates whether an operation was successful."""
 
-    success: bool
+    success: bool = Field(default=True)

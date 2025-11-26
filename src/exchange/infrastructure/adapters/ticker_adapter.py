@@ -18,6 +18,7 @@ class TickerAdapter:
         ticker = TickerDB(
             name=ticker_base.name,
             base_price=ticker_base.base_price,
+            current_price=ticker_base.current_price,
             emittent=ticker_base.emittent,
         )
         self.db.add(ticker)

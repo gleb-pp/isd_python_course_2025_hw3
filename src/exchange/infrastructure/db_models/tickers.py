@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy import Float, String
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -16,6 +18,10 @@ class TickerDB(Base, BusinessModel):
         String(ticker_settings.max_name_lenght), primary_key=True
     )
     base_price: Mapped[float] = mapped_column(Float, nullable=False)
+    current_price: Mapped[float] = mapped_column(Float, nullable=False)
+    last_trade_time: Mapped[datetime | None] = mapped_column(
+        default=None, nullable=True
+    )
     emittent: Mapped[str] = mapped_column(
         String(ticker_settings.max_emittent_length), nullable=False
     )

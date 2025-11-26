@@ -43,7 +43,12 @@ async def create_ticker(
     """
     service = TickerService(db)
     try:
-        ticker_base = TickerBase(name=name, base_price=base_price, emittent=emittent)
+        ticker_base = TickerBase(
+            name=name,
+            base_price=base_price,
+            current_price=base_price,
+            emittent=emittent,
+        )
         return service.create_ticker(ticker_base)
     except ticker_errors.TickerExistsError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from e
