@@ -1,0 +1,19 @@
+from sqlalchemy.orm import Session
+
+from src.exchange.infrastructure.adapters.ticker_adapter import TickerAdapter
+from src.exchange.services.models.common import Success
+from src.exchange.services.models.tickers import TickerBase
+
+
+class TickerService:
+    """Service layer for the Tickers."""
+
+    def __init__(self, db: Session) -> None:
+        self.db = db
+        self.tickers = TickerAdapter(db)
+
+    def create_ticker(self, ticker_base: TickerBase) -> Success:
+        """Create a new ticker."""
+        self.tickers.create_ticker(ticker_base)
+        self.db.commit()
+        return Success(success=True)

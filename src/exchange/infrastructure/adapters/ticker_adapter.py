@@ -1,0 +1,31 @@
+from sqlalchemy.orm import Session
+from sqlalchemy import exists
+
+import src.exchange.domain.exceptions.tickers as ticker_errors
+from src.exchange.infrastructure.db_models.tickers import TickerDB
+from src.exchange.services.models.tickers import TickerBase
+
+
+class TickerAdapter:
+    """Adapter for working with tickers."""
+
+    def __init__(self, db: Session) -> None:
+        self.db = db
+
+    def create_ticker(self, ticker_base: TickerBase) -> TickerDB:
+        """Create a new event in the database and return its ID."""
+        self._assert_event_not_exits(ticker_base.name)
+        ticker = TickerDB(
+            name=ticker_base.name,
+            base_price=ticker_base.base_price,
+            emittent=ticker_base.emittent,
+        )
+        self.db.add(ticker)
+        self.db.flush()
+        return ticker
+
+    def _assert_event_not_exits(self, name: str) -> None:
+        """Verify that the event with such name does not exist."""
+        already_exists = self.db.query(exists().where(TickerDB.name == name)).scalar()
+        if already_exists:
+            raise ticker_errors.TickerExistsError(name)
