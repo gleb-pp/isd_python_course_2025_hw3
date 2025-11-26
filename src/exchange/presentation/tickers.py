@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
 import exchange.domain.exceptions.tickers as ticker_errors
@@ -17,17 +17,24 @@ router = APIRouter(
 
 @router.post("/")
 async def create_ticker(
-    ticker_base: TickerBase,
     db: Annotated[Session, Depends(get_db)],
+    name: Annotated[str, Query(min_length=1, max_length=6)],
+    base_price: Annotated[float, Query(gt=0)],
+    emittent: Annotated[str, Query(min_length=3, max_length=80)],
 ) -> Success:
     """Create the ticket with provided name, base_price, and emittent.
 
-    Name and Emittent must contain from 3 to 80 symbols.
+    Name and Emittent must contain from 1 to 6 symbols.
 
     Base price must be greater than 0.
     """
     service = TickerService(db)
     try:
+        ticker_base = TickerBase(
+            name=name,
+            base_price=base_price,
+            emittent=emittent
+        )
         return service.create_ticker(ticker_base)
     except ticker_errors.TickerExistsError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e)) from e

@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import func
+from sqlalchemy import func, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 
@@ -12,8 +12,8 @@ class BusinessModel:
         server_default=func.current_timestamp(),
         comment="Дата создания записи",
     )
-    id_deleted: Mapped[bool] = mapped_column(
-        default=False, server_default=func.false(), comment="Признак удаления записи"
+    is_deleted: Mapped[bool] = mapped_column(
+        default=False, server_default=false(), comment="Признак удаления записи"
     )
     deleted_at: Mapped[datetime | None] = mapped_column(
         default=None, nullable=True, comment="Дата удаления записи"

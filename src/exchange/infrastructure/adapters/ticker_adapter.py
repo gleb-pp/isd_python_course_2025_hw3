@@ -37,7 +37,7 @@ class TickerAdapter:
 
     def get_active_tickers(self) -> list[TickerDB]:
         """Get all the tickers that were not yet deleted."""
-        return self.db.query(TickerDB).filter(TickerDB.id_deleted.is_not(True)).all()
+        return self.db.query(TickerDB).filter(TickerDB.is_deleted.is_not(True)).all()
 
     def _assert_event_not_exits(self, name: str) -> None:
         """Verify that the event with such name does not exist."""
