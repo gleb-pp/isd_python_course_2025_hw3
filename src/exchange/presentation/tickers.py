@@ -22,8 +22,8 @@ async def create_ticker(
     name: Annotated[
         str,
         Query(
-            min_length=ticker_settings.min_name_lenght,
-            max_length=ticker_settings.max_name_lenght,
+            min_length=ticker_settings.min_name_length,
+            max_length=ticker_settings.max_name_length,
         ),
     ],
     base_price: Annotated[float, Query(gt=0)],

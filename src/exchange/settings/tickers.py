@@ -4,8 +4,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class TickerSettings(BaseSettings):
     """Ticker info settings."""
 
-    min_name_lenght: int = 1
-    max_name_lenght: int = 6
+    min_name_length: int = 1
+    max_name_length: int = 6
     min_emittent_length: int = 3
     max_emittent_length: int = 80
 

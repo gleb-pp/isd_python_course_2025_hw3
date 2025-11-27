@@ -15,13 +15,12 @@ dependencies = [
     "fastapi-cli>=0.0.7",
     "sqlalchemy>=2.0.44",
     "pydantic-settings>=2.11.0",
+    "confluent-kafka (>=2.12.2,<3.0.0)",
 ]
 
 [tool.poetry]
 packages = [
     {include = "exchange", from = "src"},
-    {include = "bot", from = "src"},
-    {include = "shared", from = "src"},
 ]
 
 [build-system]

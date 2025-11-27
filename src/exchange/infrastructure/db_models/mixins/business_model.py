@@ -12,9 +12,3 @@ class BusinessModel:
         server_default=func.current_timestamp(),
         comment="Дата создания записи",
     )
-    is_deleted: Mapped[bool] = mapped_column(
-        default=False, server_default=false(), comment="Признак удаления записи"
-    )
-    deleted_at: Mapped[datetime | None] = mapped_column(
-        default=None, nullable=True, comment="Дата удаления записи"
-    )

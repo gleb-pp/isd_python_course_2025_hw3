@@ -5,12 +5,14 @@ from fastapi import FastAPI
 
 import exchange.presentation.tickers
 from exchange.db import create_tables
+from exchange.kafka import start_kafka
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Create database tables on application startup."""
     create_tables()
+    start_kafka()
     yield
 
 
