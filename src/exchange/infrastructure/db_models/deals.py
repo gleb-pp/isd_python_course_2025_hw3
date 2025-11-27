@@ -9,7 +9,7 @@ from exchange.infrastructure.db_models.base import Base
 class DealDB(Base):
     """Database model for the deals."""
 
-    __tablename__ = "orders"
+    __tablename__ = "deals"
 
     created_at: Mapped[datetime] = mapped_column(
         default=lambda: datetime.now(UTC),

@@ -24,3 +24,20 @@ class Order(BaseModel):
     price: float = Field(gt=0)
     quantity: int = Field(gt=0)
     bot_id: int = Field(gt=0)
+    model_config = ConfigDict(from_attributes=True)
+
+
+class OrderResponce(BaseModel):
+    """Order model for kafka responce."""
+
+    id: int = Field(gt=0)
+    status: Literal["CREATED", "DELETED"]
+    bot_id: int = Field(gt=0)
+    ticker_name: str = Field(
+        min_length=ticker_settings.min_name_length,
+        max_length=ticker_settings.max_name_length,
+    )
+    order_type: Literal["SELL", "BUY"]
+    price: float = Field(gt=0)
+    quantity: int = Field(gt=0)
+    model_config = ConfigDict(from_attributes=True)

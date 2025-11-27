@@ -2,7 +2,7 @@ from exchange.infrastructure.adapters.deal_adapter import DealAdapter
 from exchange.infrastructure.adapters.order_adapter import OrderAdapter
 from exchange.infrastructure.db_models.orders import OrderDB, OrderType
 from exchange.infrastructure.kafka.producer import TradeProducer
-from exchange.services.models.deals import Deal
+from exchange.services.models.deals import Deal, DealResponse
 
 
 class DealService:
@@ -63,4 +63,6 @@ class DealService:
             buyer_bot_id=buyer_order.bot_id,
         )
         deal_db = self.deals.create_deal(deal_model)
-        self.trade_producer.send_trade(deal_db)
+        self.trade_producer.send_trade(
+            DealResponse.model_validate(deal_db).model_dump()
+        )
