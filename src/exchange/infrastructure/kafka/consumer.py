@@ -1,31 +1,37 @@
-from confluent_kafka import Consumer
-from exchange.settings.kafka import kafka_settings
-from exchange.services.orders import OrderService
-from exchange.infrastructure.kafka.producer import TradeProducer
-from contextlib import contextmanager
-from exchange.services.models.orders import Order, OrderID
 import json
+from contextlib import contextmanager
+
+from confluent_kafka import Consumer
+
 from exchange.db import get_db
+from exchange.infrastructure.kafka.producer import TradeProducer
+from exchange.services.models.orders import Order, OrderID
+from exchange.services.orders import OrderService
+from exchange.settings.kafka import kafka_settings
+
 
 class OrderConsumer:
-    def __init__(self, trade_producer: TradeProducer):
-        self.consumer = Consumer({
-            "bootstrap.servers": kafka_settings.bootstrap_servers,
-            "group.id": "stock-exchange",
-            "auto.offset.reset": "earliest",
-            "enable.auto.commit": False
-        })
+    """Kafka consumer for orders."""
+
+    def __init__(self, trade_producer: TradeProducer) -> None:
+        self.consumer = Consumer(
+            {
+                "bootstrap.servers": kafka_settings.bootstrap_servers,
+                "group.id": "stock-exchange",
+                "auto.offset.reset": "earliest",
+                "enable.auto.commit": False,
+            }
+        )
         self.trade_producer = trade_producer
         self.running = False
-    
-    def start_consuming(self):
+
+    def start_consuming(self) -> None:
         """Start consuming messages from orders topic."""
-        self.consumer.subscribe([
-            kafka_settings.orders_create_topic,
-            kafka_settings.orders_remove_topic
-        ])
+        self.consumer.subscribe(
+            [kafka_settings.orders_create_topic, kafka_settings.orders_remove_topic]
+        )
         self.running = True
-        
+
         while self.running:
             msg = self.consumer.poll(1.0)
             if msg is None or msg.error():
@@ -41,8 +47,8 @@ class OrderConsumer:
                     order_id = OrderID.model_validate(data)
                     order_service.remove_order(order_id)
                     self.consumer.commit(msg)
-    
-    def stop_consuming(self):
+
+    def stop_consuming(self) -> None:
         """Stop the consumer gracefully."""
         self.running = False
         self.consumer.close()

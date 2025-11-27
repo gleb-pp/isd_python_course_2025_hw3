@@ -1,13 +1,17 @@
-from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
 
 from exchange.settings.tickers import ticker_settings
 
 
 class OrderID(BaseModel):
     """Base order identifier."""
-    id: int
+
+    id: int = Field(gt=0)
+    bot_id: int = Field(gt=0)
     model_config = ConfigDict(from_attributes=True)
+
 
 class Order(BaseModel):
     """Order information."""
@@ -19,3 +23,4 @@ class Order(BaseModel):
     order_type: Literal["SELL", "BUY"]
     price: float = Field(gt=0)
     quantity: int = Field(gt=0)
+    bot_id: int = Field(gt=0)

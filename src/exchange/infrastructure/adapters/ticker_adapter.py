@@ -1,6 +1,5 @@
 from sqlalchemy import exists
 from sqlalchemy.orm import Session
-from datetime import datetime, UTC
 
 import exchange.domain.exceptions.tickers as ticker_errors
 from exchange.infrastructure.db_models.tickers import TickerDB

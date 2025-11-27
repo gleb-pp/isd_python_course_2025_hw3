@@ -1,7 +1,10 @@
+from sqlalchemy import asc, desc
 from sqlalchemy.orm import Session
-from exchange.services.models.orders import Order
-from exchange.infrastructure.db_models.orders import OrderDB, OrderType
+
 import exchange.domain.exceptions.orders as order_errors
+from exchange.infrastructure.db_models.orders import OrderDB, OrderType
+from exchange.services.models.orders import Order, OrderID
+
 
 class OrderAdapter:
     """Adapter for working with tickers."""
@@ -9,25 +12,50 @@ class OrderAdapter:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def create_order(self, order_data: Order) -> OrderDB:
+    def create_order(self, order_model: Order) -> OrderDB:
         """Create a new order in the database and it."""
-        order_type = OrderType.BUY if order_data.order_type == "BUY" else OrderType.SELL
+        order_type = (
+            OrderType.BUY if order_model.order_type == "BUY" else OrderType.SELL
+        )
         order_db = OrderDB(
-            ticker_name=order_data.ticker_name,
+            ticker_name=order_model.ticker_name,
             order_type=order_type,
-            price=order_data.price,
-            quantity=order_data.quantity
+            price=order_model.price,
+            quantity=order_model.quantity,
+            bot_id=order_model.bot_id,
         )
         self.db.add(order_db)
         self.db.flush()
         return order_db
 
-    def get_order(self, order_id: int) -> OrderDB:
-        """Find the order with the provided id in the system."""
-        order = self.db.query(OrderDB).filter(OrderDB.id == order_id).first()
+    def get_order(self, order_id: OrderID) -> OrderDB:
+        """Find the order with the provided id from the provided bot."""
+        order = (
+            self.db.query(OrderDB)
+            .filter(OrderDB.id == order_id.id, OrderDB.bot_id == order_id.bot_id)
+            .first()
+        )
         if not order:
-            raise order_errors.OrderNotFoundError(order_id)
+            raise order_errors.OrderNotFoundError(order_id.id, order_id.bot_id)
         return order
+
+    def get_sell_orders_less_than(self, new_price: float) -> list[OrderDB]:
+        """Get all the 'sell' orders with price less than the provided number."""
+        return (
+            self.db.query(OrderDB)
+            .filter(OrderDB.order_type == OrderType.SELL, OrderDB.price <= new_price)
+            .order_by(asc(OrderDB.price))
+            .all()
+        )
+
+    def get_buy_orders_greater_than(self, new_price: float) -> list[OrderDB]:
+        """Get all the 'buy' orders with price greater than the provided number."""
+        return (
+            self.db.query(OrderDB)
+            .filter(OrderDB.order_type == OrderType.BUY, OrderDB.price >= new_price)
+            .order_by(desc(OrderDB.price))
+            .all()
+        )
 
     def delete_order(self, order: OrderDB) -> None:
         """Delete the provided ticker from the system."""
