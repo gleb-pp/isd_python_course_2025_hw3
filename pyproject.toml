@@ -21,6 +21,9 @@ dependencies = [
 [tool.poetry]
 packages = [
     {include = "exchange", from = "src"},
+    {include = "sma_bot", from = "src"},
+    {include = "mean_reversion_bot", from = "src"},
+    {include = "momentum_bot", from = "src"},
 ]
 
 [build-system]
