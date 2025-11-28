@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 import exchange.domain.exceptions.orders as order_errors
 from exchange.infrastructure.db_models.orders import OrderDB, OrderType
-from exchange.services.models.orders import Order, OrderID
+from common.models.orders import Order, OrderID
 
 
 class OrderAdapter:

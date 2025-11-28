@@ -4,7 +4,7 @@ from exchange.infrastructure.adapters.order_adapter import OrderAdapter
 from exchange.infrastructure.kafka.response_producer import ResponseProducer
 from exchange.infrastructure.kafka.trade_producer import TradeProducer
 from exchange.services.deals import DealService
-from exchange.services.models.orders import Order, OrderID, OrderResponse
+from common.models.orders import Order, OrderID, OrderResponse
 
 
 class OrderService:
