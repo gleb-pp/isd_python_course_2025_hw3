@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from exchange.settings.tickers import ticker_settings
+from common.settings.tickers import ticker_settings
 
 
 class TickerBase(BaseModel):

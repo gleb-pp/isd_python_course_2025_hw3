@@ -2,7 +2,7 @@ import json
 
 from confluent_kafka import Producer
 
-from exchange.settings.kafka import kafka_settings
+from common.settings.kafka import kafka_settings
 
 
 class ResponseProducer:

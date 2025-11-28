@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from confluent_kafka import Consumer
 
 from common.models.orders import OrderResponse
-from exchange.settings.kafka import kafka_settings
+from common.settings.kafka import kafka_settings
 from sma_bot.db import db
 from sma_bot.services.orders import OrderService
 

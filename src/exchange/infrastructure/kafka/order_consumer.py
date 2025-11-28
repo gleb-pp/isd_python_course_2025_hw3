@@ -6,7 +6,7 @@ from confluent_kafka import Consumer
 from common.models.orders import Order, OrderID
 from exchange.db import db
 from exchange.services.orders import OrderService
-from exchange.settings.kafka import kafka_settings
+from common.settings.kafka import kafka_settings
 
 from .deals_producer import DealsProducer
 from .response_producer import ResponseProducer

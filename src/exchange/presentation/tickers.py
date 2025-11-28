@@ -8,7 +8,7 @@ from common.models.common import Success
 from common.models.tickers import TickerBase
 from exchange.db import db
 from exchange.services.tickers import TickerService
-from exchange.settings.tickers import ticker_settings
+from common.settings.tickers import ticker_settings
 
 router = APIRouter(
     prefix="/tickers",

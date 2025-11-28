@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from sqlalchemy import Boolean, Enum, Float, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
-from exchange.settings.tickers import ticker_settings
+from common.settings.tickers import ticker_settings
 from sma_bot.infrastructure.db_models.base import Base
 
 

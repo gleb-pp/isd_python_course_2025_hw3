@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from exchange.settings.tickers import ticker_settings
+from common.settings.tickers import ticker_settings
 
 
 class OrderID(BaseModel):
