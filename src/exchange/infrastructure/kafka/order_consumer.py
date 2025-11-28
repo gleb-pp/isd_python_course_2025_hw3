@@ -5,7 +5,7 @@ from confluent_kafka import Consumer
 
 from exchange.db import db
 from .trade_producer import TradeProducer
-from .responce_producer import ResponseProducer
+from .response_producer import ResponseProducer
 from exchange.services.models.orders import Order, OrderID
 from exchange.services.orders import OrderService
 from exchange.settings.kafka import kafka_settings
@@ -24,7 +24,7 @@ class OrderConsumer:
             }
         )
         self.trade_producer = TradeProducer()
-        self.responce_producer = ResponseProducer()
+        self.response_producer = ResponseProducer()
         self.running = False
 
     def start_consuming(self) -> None:
@@ -39,7 +39,7 @@ class OrderConsumer:
             if msg is None or msg.error():
                 continue
             with contextmanager(db.get_db)() as db:
-                order_service = OrderService(db, self.trade_producer, self.responce_producer)
+                order_service = OrderService(db, self.trade_producer, self.response_producer)
                 data = json.loads(msg.value().decode("utf-8"))
                 if msg.topic() == kafka_settings.orders_create_topic:
                     order = Order.model_validate(data)

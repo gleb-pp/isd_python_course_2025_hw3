@@ -15,11 +15,11 @@ class ResponseProducer:
                 "message.timeout.ms": 5000,
             }
         )
-        self.topic = kafka_settings.orders_responce_topic
+        self.topic = kafka_settings.orders_response_topic
 
-    def send_responce(self, responce_data: dict) -> None:
-        """Send responce message to Kafka."""
+    def send_response(self, response_data: dict) -> None:
+        """Send response message to Kafka."""
         self.producer.produce(
-            self.topic, value=json.dumps(responce_data).encode("utf-8")
+            self.topic, value=json.dumps(response_data).encode("utf-8")
         )
         self.producer.poll(0)

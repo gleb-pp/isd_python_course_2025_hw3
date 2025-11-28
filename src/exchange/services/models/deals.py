@@ -15,7 +15,7 @@ class Deal(BaseModel):
 
 
 class DealResponse(Deal):
-    """Deal model for kafka responce."""
+    """Deal model for kafka response."""
 
     id: int
     created_at: datetime

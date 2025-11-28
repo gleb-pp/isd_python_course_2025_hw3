@@ -27,8 +27,8 @@ class Order(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class OrderResponce(BaseModel):
-    """Order model for kafka responce."""
+class OrderResponse(BaseModel):
+    """Order model for kafka response."""
 
     id: int = Field(gt=0)
     status: Literal["CREATED", "DELETED"]

@@ -2,9 +2,9 @@ from sqlalchemy.orm import Session
 
 from exchange.infrastructure.adapters.order_adapter import OrderAdapter
 from exchange.infrastructure.kafka.trade_producer import TradeProducer
-from exchange.infrastructure.kafka.responce_producer import ResponseProducer
+from exchange.infrastructure.kafka.response_producer import ResponseProducer
 from exchange.services.deals import DealService
-from exchange.services.models.orders import Order, OrderID, OrderResponce
+from exchange.services.models.orders import Order, OrderID, OrderResponse
 
 
 class OrderService:
@@ -24,8 +24,8 @@ class OrderService:
     def create_order(self, order_model: Order) -> None:
         """Create a new order in the system."""
         order_db = self.orders.create_order(order_model)
-        self.response_producer.send_responce(
-            OrderResponce.model_validate(order_db).model_dump()
+        self.response_producer.send_response(
+            OrderResponse.model_validate(order_db).model_dump()
         )
         self.deal_service.search_deals(order_db)
         self.db.commit()
