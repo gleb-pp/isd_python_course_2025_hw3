@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  postgres:
+  exchange_postgres:
     image: postgres:16
     container_name: exchange_postgres
     environment:
@@ -11,11 +11,47 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - exchange_pgdata:/var/lib/postgresql/data
+  
+  sma_bot_postgres:
+    image: postgres:16
+    container_name: sma_bot_postgres
+    environment:
+      POSTGRES_DB: sma_bot_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - sma_bot_pgdata:/var/lib/postgresql/data
+  
+  mean_reversion_bot_postgres:
+    image: postgres:16
+    container_name: mean_reversion_bot_postgres
+    environment:
+      POSTGRES_DB: mean_reversion_bot_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - mean_reversion_pgdata:/var/lib/postgresql/data
+
+  momentum_bot:
+    image: postgres:16
+    container_name: momentum_bot_postgres
+    environment:
+      POSTGRES_DB: momentum_bot_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5435:5432"
+    volumes:
+      - momentum_pgdata:/var/lib/postgresql/data
 
   kafka:
     image: confluentinc/cp-kafka:7.8.0
-    hostname: kafka
+    hostname: kafkal
     container_name: kafka
     ports:
       - "9092:9092"
@@ -36,4 +72,7 @@ services:
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
 
 volumes:
-  pgdata:
+  exchange_pgdata:
+  sma_bot_pgdata:
+  mean_reversion_pgdata:
+  momentum_pgdata:
