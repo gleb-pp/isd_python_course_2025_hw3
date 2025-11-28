@@ -4,11 +4,12 @@ from contextlib import contextmanager
 from confluent_kafka import Consumer
 
 from exchange.db import db
-from .trade_producer import TradeProducer
-from .response_producer import ResponseProducer
 from exchange.services.models.orders import Order, OrderID
 from exchange.services.orders import OrderService
 from exchange.settings.kafka import kafka_settings
+
+from .response_producer import ResponseProducer
+from .trade_producer import TradeProducer
 
 
 class OrderConsumer:
@@ -38,8 +39,10 @@ class OrderConsumer:
             msg = self.consumer.poll(1.0)
             if msg is None or msg.error():
                 continue
-            with contextmanager(db.get_db)() as db:
-                order_service = OrderService(db, self.trade_producer, self.response_producer)
+            with contextmanager(db.get_db)() as db_conn:
+                order_service = OrderService(
+                    db_conn, self.trade_producer, self.response_producer
+                )
                 data = json.loads(msg.value().decode("utf-8"))
                 if msg.topic() == kafka_settings.orders_create_topic:
                     order = Order.model_validate(data)

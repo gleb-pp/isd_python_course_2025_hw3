@@ -19,7 +19,5 @@ class TradeProducer:
 
     def send_trade(self, trade_data: dict) -> None:
         """Send trade message to Kafka."""
-        self.producer.produce(
-            self.topic, value=json.dumps(trade_data).encode("utf-8")
-        )
+        self.producer.produce(self.topic, value=json.dumps(trade_data).encode("utf-8"))
         self.producer.poll(0)
