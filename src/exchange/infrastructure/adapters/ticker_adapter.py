@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 import exchange.domain.exceptions.tickers as ticker_errors
 from exchange.infrastructure.db_models.tickers import TickerDB
-from exchange.services.models.tickers import TickerBase
+from common.models.tickers import TickerBase
 
 
 class TickerAdapter:

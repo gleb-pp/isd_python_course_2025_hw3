@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 import exchange.domain.exceptions.tickers as ticker_errors
 from exchange.db import db
-from exchange.services.models.common import Success
+from common.models.common import Success
 from exchange.services.models.tickers import TickerBase
 from exchange.services.tickers import TickerService
 from exchange.settings.tickers import ticker_settings

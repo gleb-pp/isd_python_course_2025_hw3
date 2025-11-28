@@ -2,7 +2,7 @@ from exchange.infrastructure.adapters.deal_adapter import DealAdapter
 from exchange.infrastructure.adapters.order_adapter import OrderAdapter
 from exchange.infrastructure.db_models.orders import OrderDB, OrderType
 from exchange.infrastructure.kafka.trade_producer import TradeProducer
-from exchange.services.models.deals import Deal, DealResponse
+from common.models.deals import Deal, DealResponse
 
 
 class DealService:
