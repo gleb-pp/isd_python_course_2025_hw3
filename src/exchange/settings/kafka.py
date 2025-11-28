@@ -8,7 +8,7 @@ class KafkaSettings(BaseSettings):
     orders_create_topic: str = "exchange-orders-create"
     orders_remove_topic: str = "exchange-orders-remove"
     orders_response_topic: str = "exchange-orders-response"
-    trades_topic: str = "exchange-trades"
+    deals_topic: str = "exchange-deals"
 
     model_config = SettingsConfigDict(env_prefix="kafka_")
 

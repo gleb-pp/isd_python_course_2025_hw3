@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
-from exchange.infrastructure.db_models.deals import DealDB
 from common.models.deals import Deal
+from exchange.infrastructure.db_models.deals import DealDB
 
 
 class DealAdapter:

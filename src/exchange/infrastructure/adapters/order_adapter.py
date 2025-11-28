@@ -2,8 +2,8 @@ from sqlalchemy import asc, desc
 from sqlalchemy.orm import Session
 
 import exchange.domain.exceptions.orders as order_errors
-from exchange.infrastructure.db_models.orders import OrderDB, OrderType
 from common.models.orders import Order, OrderID
+from exchange.infrastructure.db_models.orders import OrderDB, OrderType
 
 
 class OrderAdapter:
@@ -18,6 +18,7 @@ class OrderAdapter:
             OrderType.BUY if order_model.order_type == "BUY" else OrderType.SELL
         )
         order_db = OrderDB(
+            bot_order_id=order_model.bot_order_id,
             ticker_name=order_model.ticker_name,
             order_type=order_type,
             price=order_model.price,
@@ -32,11 +33,16 @@ class OrderAdapter:
         """Find the order with the provided id from the provided bot."""
         order = (
             self.db.query(OrderDB)
-            .filter(OrderDB.id == order_id.id, OrderDB.bot_id == order_id.bot_id)
+            .filter(
+                OrderDB.exchange_order_id == order_id.exchange_order_id,
+                OrderDB.bot_id == order_id.bot_id,
+            )
             .first()
         )
         if not order:
-            raise order_errors.OrderNotFoundError(order_id.id, order_id.bot_id)
+            raise order_errors.OrderNotFoundError(
+                order_id.exchange_order_id, order_id.bot_id
+            )
         return order
 
     def get_sell_orders_less_than(self, new_price: float) -> list[OrderDB]:

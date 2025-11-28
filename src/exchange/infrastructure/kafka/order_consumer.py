@@ -3,13 +3,13 @@ from contextlib import contextmanager
 
 from confluent_kafka import Consumer
 
-from exchange.db import db
 from common.models.orders import Order, OrderID
+from exchange.db import db
 from exchange.services.orders import OrderService
 from exchange.settings.kafka import kafka_settings
 
+from .deals_producer import DealsProducer
 from .response_producer import ResponseProducer
-from .trade_producer import TradeProducer
 
 
 class OrderConsumer:
@@ -24,7 +24,7 @@ class OrderConsumer:
                 "enable.auto.commit": False,
             }
         )
-        self.trade_producer = TradeProducer()
+        self.deals_producer = DealsProducer()
         self.response_producer = ResponseProducer()
         self.running = False
 
@@ -41,7 +41,7 @@ class OrderConsumer:
                 continue
             with contextmanager(db.get_db)() as db_conn:
                 order_service = OrderService(
-                    db_conn, self.trade_producer, self.response_producer
+                    db_conn, self.deals_producer, self.response_producer
                 )
                 data = json.loads(msg.value().decode("utf-8"))
                 if msg.topic() == kafka_settings.orders_create_topic:

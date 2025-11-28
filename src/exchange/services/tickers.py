@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 
-from exchange.infrastructure.adapters.ticker_adapter import TickerAdapter
 from common.models.common import Success
 from common.models.tickers import TickerBase
+from exchange.infrastructure.adapters.ticker_adapter import TickerAdapter
 
 
 class TickerService:

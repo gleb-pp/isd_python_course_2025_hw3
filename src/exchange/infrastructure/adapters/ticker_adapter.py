@@ -2,8 +2,8 @@ from sqlalchemy import exists
 from sqlalchemy.orm import Session
 
 import exchange.domain.exceptions.tickers as ticker_errors
-from exchange.infrastructure.db_models.tickers import TickerDB
 from common.models.tickers import TickerBase
+from exchange.infrastructure.db_models.tickers import TickerDB
 
 
 class TickerAdapter:

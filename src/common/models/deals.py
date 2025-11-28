@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict
 
 
@@ -18,4 +16,3 @@ class DealResponse(Deal):
     """Deal model for kafka response."""
 
     id: int
-    created_at: datetime

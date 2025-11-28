@@ -24,7 +24,10 @@ class OrderDB(Base):
         server_default=func.current_timestamp(),
         comment="Дата создания записи",
     )
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    bot_order_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    exchange_order_id: Mapped[int] = mapped_column(
+        Integer, primary_key=True, autoincrement=True
+    )
     ticker_name: Mapped[str] = mapped_column(
         ForeignKey("tickers.name", name="fk_order_ticker_name"), nullable=False
     )

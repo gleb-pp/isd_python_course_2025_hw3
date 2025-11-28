@@ -4,9 +4,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 import exchange.domain.exceptions.tickers as ticker_errors
-from exchange.db import db
 from common.models.common import Success
 from common.models.tickers import TickerBase
+from exchange.db import db
 from exchange.services.tickers import TickerService
 from exchange.settings.tickers import ticker_settings
 

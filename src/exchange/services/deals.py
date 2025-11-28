@@ -1,16 +1,16 @@
+from common.models.deals import Deal, DealResponse
 from exchange.infrastructure.adapters.deal_adapter import DealAdapter
 from exchange.infrastructure.adapters.order_adapter import OrderAdapter
 from exchange.infrastructure.db_models.orders import OrderDB, OrderType
-from exchange.infrastructure.kafka.trade_producer import TradeProducer
-from common.models.deals import Deal, DealResponse
+from exchange.infrastructure.kafka.deals_producer import DealsProducer
 
 
 class DealService:
     """Service layer for the Deals."""
 
-    def __init__(self, orders: OrderAdapter, trade_producer: TradeProducer) -> None:
+    def __init__(self, orders: OrderAdapter, deals_producer: DealsProducer) -> None:
         self.orders = orders
-        self.trade_producer = trade_producer
+        self.deals_producer = deals_producer
         self.deals = DealAdapter(orders.db)
 
     def search_deals(self, new_order: OrderDB) -> None:
@@ -63,6 +63,4 @@ class DealService:
             buyer_bot_id=buyer_order.bot_id,
         )
         deal_db = self.deals.create_deal(deal_model)
-        self.trade_producer.send_trade(
-            DealResponse.model_validate(deal_db).model_dump()
-        )
+        self.deals_producer.send_deal(DealResponse.model_validate(deal_db).model_dump())
