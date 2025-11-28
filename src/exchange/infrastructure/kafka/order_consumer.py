@@ -3,8 +3,9 @@ from contextlib import contextmanager
 
 from confluent_kafka import Consumer
 
-from exchange.db import get_db
-from exchange.infrastructure.kafka.producer import TradeProducer
+from exchange.db import db
+from .trade_producer import TradeProducer
+from .responce_producer import ResponseProducer
 from exchange.services.models.orders import Order, OrderID
 from exchange.services.orders import OrderService
 from exchange.settings.kafka import kafka_settings
@@ -13,7 +14,7 @@ from exchange.settings.kafka import kafka_settings
 class OrderConsumer:
     """Kafka consumer for orders."""
 
-    def __init__(self, trade_producer: TradeProducer) -> None:
+    def __init__(self) -> None:
         self.consumer = Consumer(
             {
                 "bootstrap.servers": kafka_settings.bootstrap_servers,
@@ -22,7 +23,8 @@ class OrderConsumer:
                 "enable.auto.commit": False,
             }
         )
-        self.trade_producer = trade_producer
+        self.trade_producer = TradeProducer()
+        self.responce_producer = ResponseProducer()
         self.running = False
 
     def start_consuming(self) -> None:
@@ -36,8 +38,8 @@ class OrderConsumer:
             msg = self.consumer.poll(1.0)
             if msg is None or msg.error():
                 continue
-            with contextmanager(get_db)() as db:
-                order_service = OrderService(db, self.trade_producer)
+            with contextmanager(db.get_db)() as db:
+                order_service = OrderService(db, self.trade_producer, self.responce_producer)
                 data = json.loads(msg.value().decode("utf-8"))
                 if msg.topic() == kafka_settings.orders_create_topic:
                     order = Order.model_validate(data)
