@@ -26,7 +26,7 @@ class DealsConsumer:
 
     def start_consuming(self) -> None:
         """Start consuming messages from the deals topic."""
-        self.consumer.subscribe(kafka_settings.deals_topic)
+        self.consumer.subscribe([kafka_settings.deals_topic])
         self.running = True
 
         while self.running:
