@@ -1,9 +1,11 @@
+import logging
 from common.models.deals import Deal, DealResponse
 from exchange.infrastructure.adapters.deal_adapter import DealAdapter
 from exchange.infrastructure.adapters.order_adapter import OrderAdapter
 from exchange.infrastructure.db_models.orders import OrderDB, OrderType
 from exchange.infrastructure.kafka.deals_producer import DealsProducer
 
+logger = logging.getLogger(__name__)
 
 class DealService:
     """Service layer for the Deals."""
@@ -63,4 +65,8 @@ class DealService:
             buyer_bot_id=buyer_order.bot_id,
         )
         deal_db = self.deals.create_deal(deal_model)
+        logger.info(
+            f"BOT {buyer_order.bot_id} BOUGHT: {deal_model.quantity} "
+            f"{deal_model.ticker_name} @ ${deal_model.price:.2f}"
+        )
         self.deals_producer.send_deal(DealResponse.model_validate(deal_db).model_dump())

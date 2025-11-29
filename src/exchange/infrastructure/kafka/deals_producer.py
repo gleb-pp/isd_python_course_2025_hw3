@@ -19,5 +19,7 @@ class DealsProducer:
 
     def send_deal(self, deal_data: dict) -> None:
         """Send deal message to Kafka."""
+        if 'created_at' in deal_data and hasattr(deal_data['created_at'], 'isoformat'):
+            deal_data['created_at'] = deal_data['created_at'].isoformat()
         self.producer.produce(self.topic, value=json.dumps(deal_data).encode("utf-8"))
         self.producer.poll(0)
