@@ -1,4 +1,4 @@
-from common.models.deals import Deal, DealResponse
+from common.models.deals import Deal
 from exchange.infrastructure.adapters.deal_adapter import DealAdapter
 from exchange.infrastructure.adapters.order_adapter import OrderAdapter
 from exchange.infrastructure.db_models.orders import OrderDB, OrderType
@@ -62,5 +62,5 @@ class DealService:
             seller_bot_id=seller_order.bot_id,
             buyer_bot_id=buyer_order.bot_id,
         )
-        deal_db = self.deals.create_deal(deal_model)
-        self.deals_producer.send_deal(DealResponse.model_validate(deal_db).model_dump())
+        self.deals.create_deal(deal_model)
+        self.deals_producer.send_deal(deal_model.model_dump())

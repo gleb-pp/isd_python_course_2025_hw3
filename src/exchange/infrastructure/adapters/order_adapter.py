@@ -18,7 +18,6 @@ class OrderAdapter:
             OrderType.BUY if order_model.order_type == "BUY" else OrderType.SELL
         )
         order_db = OrderDB(
-            bot_order_id=order_model.bot_order_id,
             ticker_name=order_model.ticker_name,
             order_type=order_type,
             price=order_model.price,
@@ -34,15 +33,13 @@ class OrderAdapter:
         order = (
             self.db.query(OrderDB)
             .filter(
-                OrderDB.exchange_order_id == order_id.exchange_order_id,
+                OrderDB.ticker_name == order_id.ticker_name,
                 OrderDB.bot_id == order_id.bot_id,
             )
             .first()
         )
         if not order:
-            raise order_errors.OrderNotFoundError(
-                order_id.exchange_order_id, order_id.bot_id
-            )
+            raise order_errors.OrderNotFoundError(order_id.ticker_name, order_id.bot_id)
         return order
 
     def get_sell_orders_less_than(self, new_price: float) -> list[OrderDB]:

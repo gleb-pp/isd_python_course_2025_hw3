@@ -1,17 +1,16 @@
 from sqlalchemy.orm import Session
 
-from common.models.orders import OrderInfo
-from sma_bot.domain.exceptions import orders as order_errors
+from common.models.orders import Order
 from sma_bot.infrastructure.db_models.orders import OrderDB, OrderType
 
 
 class OrderAdapter:
-    """Adapter for working with tickers."""
+    """Adapter for working with orders."""
 
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def create_order(self, order_model: OrderInfo) -> OrderDB:
+    def create_order(self, order_model: Order) -> None:
         """Create a new order in the database and it."""
         order_type = (
             OrderType.BUY if order_model.order_type == "BUY" else OrderType.SELL
@@ -21,21 +20,24 @@ class OrderAdapter:
             order_type=order_type,
             price=order_model.price,
             quantity=order_model.quantity,
-            bot_id=order_model.bot_id,
         )
         self.db.add(order_db)
-        self.db.flush()
-        return order_db
 
-    def get_order(self, bot_order_id: int) -> OrderDB:
-        """Find the order with the provided id."""
-        order = (
-            self.db.query(OrderDB).filter(OrderDB.bot_order_id == bot_order_id).first()
-        )
-        if not order:
-            raise order_errors.OrderNotFoundError(bot_order_id)
-        return order
+    def get_order(self, ticker_name: str) -> OrderDB | None:
+        """Find the order for the provided ticker_name."""
+        return self.db.query(OrderDB).filter(OrderDB.ticker_name == ticker_name).first()
 
     def delete_order(self, order: OrderDB) -> None:
         """Delete the provided ticker from the system."""
         self.db.delete(order)
+
+    def get_orders(self) -> list[OrderDB]:
+        """Get the list of all orders."""
+        return self.db.query(OrderDB).all()
+
+    def update_order_quantity(self, order: OrderDB, quantity: int) -> None:
+        """Reduce the quantity of order."""
+        order.quantity = quantity
+        if quantity <= 0:
+            self.db.delete(order)
+        self.db.flush()

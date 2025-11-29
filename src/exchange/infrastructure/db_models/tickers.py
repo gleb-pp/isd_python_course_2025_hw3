@@ -3,8 +3,8 @@ from datetime import UTC, datetime
 from sqlalchemy import Float, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
-from exchange.infrastructure.db_models.base import Base
 from common.settings.tickers import ticker_settings
+from exchange.infrastructure.db_models.base import Base
 
 
 class TickerDB(Base):

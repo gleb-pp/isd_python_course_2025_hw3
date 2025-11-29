@@ -6,9 +6,9 @@ from sqlalchemy.orm import Session
 import exchange.domain.exceptions.tickers as ticker_errors
 from common.models.common import Success
 from common.models.tickers import TickerBase
+from common.settings.tickers import ticker_settings
 from exchange.db import db
 from exchange.services.tickers import TickerService
-from common.settings.tickers import ticker_settings
 
 router = APIRouter(
     prefix="/tickers",

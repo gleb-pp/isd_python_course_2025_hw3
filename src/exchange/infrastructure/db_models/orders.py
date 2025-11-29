@@ -24,7 +24,6 @@ class OrderDB(Base):
         server_default=func.current_timestamp(),
         comment="Дата создания записи",
     )
-    bot_order_id: Mapped[int] = mapped_column(Integer, nullable=False)
     exchange_order_id: Mapped[int] = mapped_column(
         Integer, primary_key=True, autoincrement=True
     )

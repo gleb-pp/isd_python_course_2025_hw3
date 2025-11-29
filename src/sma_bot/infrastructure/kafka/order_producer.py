@@ -15,9 +15,19 @@ class OrderProducer:
                 "message.timeout.ms": 5000,
             }
         )
-        self.topic = kafka_settings.orders_create_topic
 
-    def send_order(self, order_data: dict) -> None:
-        """Send order to Kafka."""
-        self.producer.produce(self.topic, value=json.dumps(order_data).encode("utf-8"))
+    def send_create_order(self, order_data: dict) -> None:
+        """Send create_order message to Kafka."""
+        self.producer.produce(
+            kafka_settings.orders_create_topic,
+            value=json.dumps(order_data).encode("utf-8"),
+        )
+        self.producer.poll(0)
+
+    def send_remove_order(self, order_data: dict) -> None:
+        """Send remove_order message to Kafka."""
+        self.producer.produce(
+            kafka_settings.orders_remove_topic,
+            value=json.dumps(order_data).encode("utf-8"),
+        )
         self.producer.poll(0)

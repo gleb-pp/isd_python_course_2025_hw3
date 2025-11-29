@@ -10,9 +10,3 @@ class Deal(BaseModel):
     seller_bot_id: int
     buyer_bot_id: int
     model_config = ConfigDict(from_attributes=True)
-
-
-class DealResponse(Deal):
-    """Deal model for kafka response."""
-
-    id: int
