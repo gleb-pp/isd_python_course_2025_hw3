@@ -15,6 +15,10 @@ class TickerAdapter:
             self.db.query(TickerDB).filter(TickerDB.ticker_name == ticker_name).first()
         )
 
+    def get_all_tickers(self) -> list[TickerDB]:
+        """Get the list of all tickers."""
+        return self.db.query(TickerDB).all()
+
     def add_tickers(self, ticker_name: str, quantity: int) -> None:
         """Add new tickers to the database."""
         ticker_db = (

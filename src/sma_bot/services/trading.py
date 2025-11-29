@@ -1,3 +1,4 @@
+import logging
 from contextlib import contextmanager
 
 from sqlalchemy.orm import Session
@@ -12,12 +13,14 @@ from sma_bot.infrastructure.kafka.order_producer import OrderProducer
 from sma_bot.services.models.sma import SMA
 from sma_bot.settings.bot import bot_settings
 
+logger = logging.getLogger(__name__)
+
 
 class TradingService:
     """Service for creating orders and processing them."""
 
-    def __init__(self, order_producer: OrderProducer) -> None:
-        self.bot_id = bot_settings.id
+    def __init__(self, bot_id: int, order_producer: OrderProducer) -> None:
+        self.bot_id = bot_id
         self.order_producer = order_producer
         self.money = bot_settings.initial_money
         self.sma_data: dict[str, SMA] = {}
@@ -35,6 +38,11 @@ class TradingService:
             db_conn.commit()
 
     def _process_bot_buy_deal(self, deal_model: DealResponse, db_conn: Session) -> None:
+        # logging
+        logger.info(
+            f"🟢 BOT {self.bot_id} BOUGHT: {deal_model.quantity} "
+            f"{deal_model.ticker_name} @ ${deal_model.price:.2f}"
+        )
         # add the tickers bought
         tickers = TickerAdapter(db_conn)
         tickers.add_tickers(deal_model.ticker_name, deal_model.quantity)
@@ -55,6 +63,12 @@ class TradingService:
     def _process_bot_sell_deal(
         self, deal_model: DealResponse, db_conn: Session
     ) -> None:
+        # logging
+        logger.info(
+            f"🔴 BOT {self.bot_id} SOLD: {deal_model.quantity} "
+            f"{deal_model.ticker_name} @ ${deal_model.price:.2f}"
+        )
+
         # add the tickers bought
         tickers = TickerAdapter(db_conn)
         tickers.take_tickers(deal_model.ticker_name, deal_model.quantity)
@@ -72,7 +86,7 @@ class TradingService:
 
     def _check_unbalanced_orders(self, db_conn: Session) -> None:
         order_adapter = OrderAdapter(db_conn)
-        order_list = order_adapter.get_orders()
+        order_list = order_adapter.get_all_orders()
         for order in order_list:
             if (
                 order.order_type == OrderType.BUY
@@ -117,12 +131,20 @@ class TradingService:
             ticker_sma.old_short_sma <= ticker_sma.old_long_sma
             and ticker_sma.short_sma > ticker_sma.long_sma
         ):
+            logger.info(
+                f"🎯 BUY SIGNAL: {ticker_name} - "
+                f"SMA20({ticker_sma.short_sma:.2f}) > SMA50({ticker_sma.long_sma:.2f})"
+            )
             self._remove_order(ticker_name, db_conn)
             self._create_buy_order(ticker_name=ticker_name, db_conn=db_conn)
         if (
             ticker_sma.old_short_sma >= ticker_sma.old_long_sma
             and ticker_sma.short_sma < ticker_sma.long_sma
         ):
+            logger.info(
+                f"🎯 SELL SIGNAL: {ticker_name} - "
+                f"SMA20({ticker_sma.short_sma:.2f}) < SMA50({ticker_sma.long_sma:.2f})"
+            )
             self._remove_order(ticker_name, db_conn)
             self._create_sell_order(ticker_name, db_conn)
 
@@ -142,6 +164,10 @@ class TradingService:
         order_adapter = OrderAdapter(db_conn)
         order_adapter.create_order(order)
         self.order_producer.send_create_order(order.model_dump())
+        logger.info(
+            f"📈 BOT {self.bot_id} CREATING BUY ORDER: "
+            f"{quantity} {ticker_name} @ ${price:.2f}"
+        )
 
     def _create_sell_order(self, ticker_name: str, db_conn: Session) -> None:
         ticker_adapter = TickerAdapter(db_conn)
@@ -161,6 +187,10 @@ class TradingService:
         order_adapter = OrderAdapter(db_conn)
         order_adapter.create_order(order)
         self.order_producer.send_create_order(order.model_dump())
+        logger.info(
+            f"📉 BOT {self.bot_id} CREATING SELL ORDER: "
+            f"{quantity} {ticker_name} @ ${price:.2f}"
+        )
 
     def _remove_order(self, ticker_name: str, db_conn: Session) -> None:
         order_adapter = OrderAdapter(db_conn)
@@ -172,3 +202,22 @@ class TradingService:
             OrderID.model_validate(order_id).model_dump()
         )
         order_adapter.delete_order(order_db)
+
+    def _log_portfolio_stats(self, db_conn: Session) -> None:
+        """Log the portfolio profit."""
+        ticker_adapter = TickerAdapter(db_conn)
+        portfolio_value = self.money
+        for ticker in ticker_adapter.get_all_tickers():
+            if (
+                ticker.ticker_name in self.sma_data
+                and self.sma_data[ticker.ticker_name].prices
+            ):
+                current_price = self.sma_data[ticker.ticker_name].prices[-1]
+                portfolio_value += ticker.quantity * current_price
+        profit = portfolio_value - bot_settings.initial_money
+        logger.info(
+            f"📊 BOT {self.bot_id} PORTFOLIO: "
+            f"Cash=${self.money:.2f}, "
+            f"Profit=${profit:.2f}, "
+            f"Total=${portfolio_value:.2f}"
+        )

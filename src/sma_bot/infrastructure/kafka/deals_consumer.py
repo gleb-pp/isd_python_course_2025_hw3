@@ -1,10 +1,13 @@
 import json
+import logging
 
 from confluent_kafka import Consumer
 
 from common.models.deals import DealResponse
 from common.settings.kafka import kafka_settings
 from sma_bot.services.trading import TradingService
+
+logger = logging.getLogger(__name__)
 
 
 class DealsConsumer:
@@ -27,13 +30,16 @@ class DealsConsumer:
         self.running = True
 
         while self.running:
-            msg = self.consumer.poll(1.0)
-            if msg is None or msg.error():
-                continue
-            data = json.loads(msg.value().decode("utf-8"))
-            deal = DealResponse.model_validate(data)
-            self.trading_service.process_deal(deal)
-            self.consumer.commit(msg)
+            try:
+                msg = self.consumer.poll(1.0)
+                if msg is None or msg.error():
+                    continue
+                data = json.loads(msg.value().decode("utf-8"))
+                deal = DealResponse.model_validate(data)
+                self.trading_service.process_deal(deal)
+                self.consumer.commit(msg)
+            except Exception:
+                logger.exception("Error processing message")
 
     def stop_consuming(self) -> None:
         """Stop the consumer gracefully."""

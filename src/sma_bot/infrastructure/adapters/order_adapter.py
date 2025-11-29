@@ -31,7 +31,7 @@ class OrderAdapter:
         """Delete the provided ticker from the system."""
         self.db.delete(order)
 
-    def get_orders(self) -> list[OrderDB]:
+    def get_all_orders(self) -> list[OrderDB]:
         """Get the list of all orders."""
         return self.db.query(OrderDB).all()
 
