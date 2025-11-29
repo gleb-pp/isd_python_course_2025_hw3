@@ -2,7 +2,7 @@ import json
 
 from confluent_kafka import Consumer
 
-from common.models.deals import Deal
+from common.models.deals import DealResponse
 from common.settings.kafka import kafka_settings
 from sma_bot.services.trading import TradingService
 
@@ -31,7 +31,7 @@ class DealsConsumer:
             if msg is None or msg.error():
                 continue
             data = json.loads(msg.value().decode("utf-8"))
-            deal = Deal.model_validate(data)
+            deal = DealResponse.model_validate(data)
             self.trading_service.process_deal(deal)
             self.consumer.commit(msg)
 

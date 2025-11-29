@@ -2,7 +2,7 @@ from contextlib import contextmanager
 
 from sqlalchemy.orm import Session
 
-from common.models.deals import Deal
+from common.models.deals import DealResponse
 from common.models.orders import Order, OrderID
 from sma_bot.db import db
 from sma_bot.infrastructure.adapters.order_adapter import OrderAdapter
@@ -22,7 +22,7 @@ class TradingService:
         self.money = bot_settings.initial_money
         self.sma_data: dict[str, SMA] = {}
 
-    def process_deal(self, deal_model: Deal) -> None:
+    def process_deal(self, deal_model: DealResponse) -> None:
         """Process the incoming deal received from the exchange server."""
         with contextmanager(db.get_db)() as db_conn:
             if self.bot_id == deal_model.buyer_bot_id:
@@ -34,7 +34,7 @@ class TradingService:
                 self._analyze_sma(deal_model.ticker_name, db_conn)
             db_conn.commit()
 
-    def _process_bot_buy_deal(self, deal_model: Deal, db_conn: Session) -> None:
+    def _process_bot_buy_deal(self, deal_model: DealResponse, db_conn: Session) -> None:
         # add the tickers bought
         tickers = TickerAdapter(db_conn)
         tickers.add_tickers(deal_model.ticker_name, deal_model.quantity)
@@ -52,7 +52,9 @@ class TradingService:
 
         self._check_unbalanced_orders(db_conn)
 
-    def _process_bot_sell_deal(self, deal_model: Deal, db_conn: Session) -> None:
+    def _process_bot_sell_deal(
+        self, deal_model: DealResponse, db_conn: Session
+    ) -> None:
         # add the tickers bought
         tickers = TickerAdapter(db_conn)
         tickers.take_tickers(deal_model.ticker_name, deal_model.quantity)
@@ -80,7 +82,7 @@ class TradingService:
                 self._remove_order(order.ticker_name, db_conn)
                 self._create_buy_order(order.ticker_name, db_conn)
 
-    def _update_ticker_sma(self, deal_model: Deal) -> None:
+    def _update_ticker_sma(self, deal_model: DealResponse) -> None:
         """Update the ticker SMA with the incoming deal."""
         if deal_model.ticker_name not in self.sma_data:
             self.sma_data[deal_model.ticker_name] = SMA(prices=[deal_model.price])
