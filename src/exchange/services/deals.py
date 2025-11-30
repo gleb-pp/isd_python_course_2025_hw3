@@ -1,4 +1,5 @@
 import logging
+
 from common.models.deals import Deal, DealResponse
 from exchange.infrastructure.adapters.deal_adapter import DealAdapter
 from exchange.infrastructure.adapters.order_adapter import OrderAdapter
@@ -6,6 +7,7 @@ from exchange.infrastructure.db_models.orders import OrderDB, OrderType
 from exchange.infrastructure.kafka.deals_producer import DealsProducer
 
 logger = logging.getLogger(__name__)
+
 
 class DealService:
     """Service layer for the Deals."""

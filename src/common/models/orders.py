@@ -16,9 +16,14 @@ class OrderID(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class Order(OrderID):
+class Position(BaseModel):
+    """The volume of the order."""
+
+    price: float = Field(gt=0)
+    quantity: int = Field(gt=0)
+
+
+class Order(OrderID, Position):
     """Main order information."""
 
     order_type: Literal["SELL", "BUY"]
-    price: float = Field(gt=0)
-    quantity: int = Field(gt=0)
