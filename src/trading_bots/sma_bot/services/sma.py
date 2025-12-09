@@ -5,10 +5,10 @@ from sqlalchemy.orm import Session
 from common.models.deals import DealResponse
 from trading_bots.common.infrastructure.db_models.orders import OrderType
 from trading_bots.common.services.order import OrderService
+from .portfolio import PortfolioService
 from trading_bots.sma_bot.settings.sma import sma_settings
 
 from .models.sma import SMA
-from .portfolio import PortfolioService
 from .price import PriceService
 
 logger = logging.getLogger(__name__)
@@ -50,7 +50,7 @@ class SMAService:
         self.price_service.update_ticker_sma(deal_model.ticker_name, ticker_sma)
 
     def analyze_sma(self, ticker_name: str, db_conn: Session) -> None:
-        """Analyze ticker SMA and make desicions if possible."""
+        """Analyze ticker SMA and make decisions if possible."""
         ticker_sma = self.price_service.get_ticker_sma(ticker_name)
         if (
             not ticker_sma

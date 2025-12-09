@@ -6,10 +6,11 @@ from threading import Thread
 from trading_bots.common.db import db
 from trading_bots.common.infrastructure.kafka.deals_consumer import DealsConsumer
 from trading_bots.common.infrastructure.kafka.order_producer import OrderProducer
+from trading_bots.mean_reversion_bot.services.trading import MeanReversionTradingService
+# from trading_bots.momentum_bot.services.trading import MomentumTradingService
 from trading_bots.sma_bot.services.trading import SMATradingService
 
-# from trading_bots.mean_reversion_bot.services.trading import MeanReversionTradingService
-# from trading_bots.momentum_bot.services.trading import MomentumTradingService
+from .settings.bot import bot_main_settings
 
 logging.basicConfig(
     level=logging.INFO,
@@ -33,23 +34,17 @@ if __name__ == "__main__":
     logger.info("Starting Bot...")
     db.create_tables()
     order_producer = OrderProducer()
-    # match bot_mode_settings.algorithm:
-    #     case "Mean Reversion":
-    #         trading_service = MeanReversionTradingService(
-    #             int(randint(1, 10000)),
-    #             order_producer
-    #         )
-    #     case "Momentum":
-    #         trading_service = MomentumTradingService(
-    #             int(randint(1, 10000)),
-    #             order_producer
-    #         )
-    #     case _:
-    #         trading_service = SMATradingService(
-    #             int(randint(1, 10000)),
-    #             order_producer
-    #         )
-    trading_service = SMATradingService(int(randint(1, 10000)), order_producer)
+    match bot_main_settings.algorithm:
+        case "Mean Reversion":
+            trading_service = MeanReversionTradingService(
+                int(randint(1, 10000)), order_producer
+            )
+        # case "Momentum":
+        #     trading_service = MomentumTradingService(
+        #         int(randint(1, 10000)), order_producer
+        #     )
+        case _:
+            trading_service = SMATradingService(int(randint(1, 10000)), order_producer)
     deals_consumer = DealsConsumer(trading_service)
     deals_consumer_thread = Thread(
         target=run_consumer_with_error_handling(deals_consumer),

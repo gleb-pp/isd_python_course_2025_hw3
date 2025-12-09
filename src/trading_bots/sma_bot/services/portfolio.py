@@ -8,8 +8,7 @@ from trading_bots.common.infrastructure.adapters.order_adapter import OrderAdapt
 from trading_bots.common.infrastructure.adapters.ticker_adapter import TickerAdapter
 from trading_bots.common.infrastructure.db_models.orders import OrderType
 from trading_bots.common.services.order import OrderService
-from trading_bots.sma_bot.settings.sma import sma_settings
-
+from trading_bots.common.settings.bot import bot_main_settings
 from .price import PriceService
 
 logger = logging.getLogger(__name__)
@@ -21,7 +20,7 @@ class PortfolioService:
     def __init__(
         self, bot_id: int, order_service: OrderService, price_service: PriceService
     ) -> None:
-        self.money = sma_settings.initial_money
+        self.money = bot_main_settings.initial_money
         self.bot_id = bot_id
         self.order_service = order_service
         self.price_service = price_service
@@ -35,7 +34,7 @@ class PortfolioService:
             self._process_sell_deal(deal_model, db_conn)
 
         self.deal_counter += 1
-        if self.deal_counter % sma_settings.portfolio_statistics_interval == 0:
+        if self.deal_counter % bot_main_settings.portfolio_statistics_interval == 0:
             self.log_portfolio_status(db_conn)
 
     def _process_buy_deal(self, deal_model: DealResponse, db_conn: Session) -> None:
@@ -123,8 +122,8 @@ class PortfolioService:
         if not current_price:
             logger.warning("Cannot form the order: no information about the prices.")
             return Position(price=0, quantity=0)
-        price = current_price * sma_settings.buy_price_coef
-        quantity = min(int(self.money // price), sma_settings.max_buy_quantity)
+        price = current_price * bot_main_settings.buy_price_coef
+        quantity = min(int(self.money // price), bot_main_settings.max_buy_quantity)
         return Position(price=price, quantity=quantity)
 
     def create_sell_order_position(
@@ -141,7 +140,7 @@ class PortfolioService:
             logger.warning("Cannot form the order: no tickers in the portfolio.")
             return Position(price=0, quantity=0)
         return Position(
-            price=current_price * sma_settings.sell_price_coef,
+            price=current_price * bot_main_settings.sell_price_coef,
             quantity=ticker.quantity,
         )
 
@@ -153,7 +152,7 @@ class PortfolioService:
             current_price = self.price_service.get_current_price(ticker.ticker_name)
             if current_price:
                 portfolio_value += ticker.quantity * current_price
-        profit = portfolio_value - sma_settings.initial_money
+        profit = portfolio_value - bot_main_settings.initial_money
         logger.info(
             f"📊 BOT {self.bot_id} PORTFOLIO: "
             f"Cash=${self.money:.2f}, "
