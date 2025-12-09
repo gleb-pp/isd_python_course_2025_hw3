@@ -1,16 +1,30 @@
 from abc import ABC, abstractmethod
 
+from sqlalchemy.orm import Session
+
 from common.models.deals import DealResponse
-from trading_bots.common.infrastructure.kafka.order_producer import OrderProducer
+from trading_bots.common.services.order import OrderService
+from trading_bots.common.services.portfolio import PortfolioService
+from trading_bots.common.services.price import PriceService
 
 
-class BaseTradingService(ABC):
-    """Service for creating orders and processing them."""
+class TradingService(ABC):
+    """Service for analyzing tickers."""
+
+    def __init__(
+        self,
+        order_service: OrderService,
+        portfolio_service: PortfolioService,
+        price_service: PriceService,
+    ) -> None:
+        self.order_service = order_service
+        self.portfolio_service = portfolio_service
+        self.price_service = price_service
 
     @abstractmethod
-    def __init__(self, bot_id: int, order_producer: OrderProducer) -> None:
-        pass
+    def update_ticker_info(self, deal_model: DealResponse) -> None:
+        """Update the ticker information with the incoming deal."""
 
     @abstractmethod
-    def process_deal(self, deal_model: DealResponse) -> None:
-        """Process the incoming deal received from the exchange server."""
+    def analyze_ticker(self, ticker_name: str, db_conn: Session) -> None:
+        """Analyze ticker SMA and make decisions if possible."""
