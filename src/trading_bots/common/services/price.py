@@ -6,24 +6,24 @@ logger = logging.getLogger(__name__)
 
 
 class PriceService:
-    """Container class for storing SMA."""
+    """Container class for storing info about ticker's prices."""
 
     def __init__(self) -> None:
-        self.sma_data: dict[str, BaseTickerInfo] = {}
+        self.tickers_data: dict[str, BaseTickerInfo] = {}
 
     def get_current_price(self, ticker_name: str) -> float | None:
         """Get current price for ticker."""
-        if ticker_name in self.sma_data and self.sma_data[ticker_name].prices:
-            return self.sma_data[ticker_name].prices[-1]
+        if ticker_name in self.tickers_data and self.tickers_data[ticker_name].prices:
+            return self.tickers_data[ticker_name].prices[-1]
         return None
 
-    def get_ticker_sma(self, ticker_name: str) -> BaseTickerInfo | None:
-        """Get the ticker's SMA by its name."""
-        if ticker_name in self.sma_data:
-            return self.sma_data[ticker_name]
+    def get_ticker_info(self, ticker_name: str) -> BaseTickerInfo | None:
+        """Get the ticker's info by its name."""
+        if ticker_name in self.tickers_data:
+            return self.tickers_data[ticker_name]
         return None
 
-    def update_ticker_sma(self, ticker_name: str, sma: BaseTickerInfo) -> None:
-        """Update price data from SMA service."""
-        self.sma_data[ticker_name] = sma
+    def update_ticker_info(self, ticker_name: str, ticker_info: BaseTickerInfo) -> None:
+        """Update price data from the trading service."""
+        self.tickers_data[ticker_name] = ticker_info
         logger.info(f"SMA for the ticker {ticker_name} is updated.")
