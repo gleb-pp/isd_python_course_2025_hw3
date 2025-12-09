@@ -1,6 +1,6 @@
 import logging
 
-from sma_bot.services.models.sma import SMA
+from .models.sma import SMA
 
 logger = logging.getLogger(__name__)
 

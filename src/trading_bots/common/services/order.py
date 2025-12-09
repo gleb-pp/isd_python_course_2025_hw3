@@ -3,9 +3,9 @@ import logging
 from sqlalchemy.orm import Session
 
 from common.models.orders import Order, OrderID, Position
-from sma_bot.infrastructure.adapters.order_adapter import OrderAdapter
-from sma_bot.infrastructure.db_models.orders import OrderType
-from sma_bot.infrastructure.kafka.order_producer import OrderProducer
+from trading_bots.common.infrastructure.adapters.order_adapter import OrderAdapter
+from trading_bots.common.infrastructure.db_models.orders import OrderType
+from trading_bots.common.infrastructure.kafka.order_producer import OrderProducer
 
 logger = logging.getLogger(__name__)
 

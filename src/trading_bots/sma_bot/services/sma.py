@@ -3,11 +3,11 @@ import logging
 from sqlalchemy.orm import Session
 
 from common.models.deals import DealResponse
-from sma_bot.infrastructure.db_models.orders import OrderType
-from sma_bot.settings.bot import bot_settings
+from trading_bots.common.infrastructure.db_models.orders import OrderType
+from trading_bots.common.services.order import OrderService
+from trading_bots.sma_bot.settings.bot import bot_settings
 
 from .models.sma import SMA
-from .order import OrderService
 from .portfolio import PortfolioService
 from .price import PriceService
 

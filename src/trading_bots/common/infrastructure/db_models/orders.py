@@ -4,7 +4,7 @@ from sqlalchemy import Enum, Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from common.settings.tickers import ticker_settings
-from sma_bot.infrastructure.db_models.base import Base
+from trading_bots.common.infrastructure.db_models.base import Base
 
 
 class OrderType(enum.Enum):

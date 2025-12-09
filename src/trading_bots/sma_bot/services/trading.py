@@ -2,10 +2,11 @@ import logging
 from contextlib import contextmanager
 
 from common.models.deals import DealResponse
-from sma_bot.db import db
-from sma_bot.infrastructure.kafka.order_producer import OrderProducer
+from trading_bots.common.db import db
+from trading_bots.common.infrastructure.kafka.order_producer import OrderProducer
+from trading_bots.common.services.order import OrderService
+from trading_bots.common.services.trading import BaseTradingService
 
-from .order import OrderService
 from .portfolio import PortfolioService
 from .price import PriceService
 from .sma import SMAService
@@ -13,7 +14,7 @@ from .sma import SMAService
 logger = logging.getLogger(__name__)
 
 
-class TradingService:
+class SMATradingService(BaseTradingService):
     """Service for creating orders and processing them."""
 
     def __init__(self, bot_id: int, order_producer: OrderProducer) -> None:

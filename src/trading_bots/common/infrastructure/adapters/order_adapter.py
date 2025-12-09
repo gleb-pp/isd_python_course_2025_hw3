@@ -3,7 +3,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from common.models.orders import Order
-from sma_bot.infrastructure.db_models.orders import OrderDB, OrderType
+from trading_bots.common.infrastructure.db_models.orders import OrderDB, OrderType
 
 logger = logging.getLogger(__name__)
 

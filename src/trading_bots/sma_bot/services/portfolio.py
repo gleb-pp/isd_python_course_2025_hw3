@@ -4,12 +4,13 @@ from sqlalchemy.orm import Session
 
 from common.models.deals import DealResponse
 from common.models.orders import Position
-from sma_bot.infrastructure.adapters.order_adapter import OrderAdapter
-from sma_bot.infrastructure.adapters.ticker_adapter import TickerAdapter
-from sma_bot.infrastructure.db_models.orders import OrderType
-from sma_bot.services.order import OrderService
-from sma_bot.services.price import PriceService
-from sma_bot.settings.bot import bot_settings
+from trading_bots.common.infrastructure.adapters.order_adapter import OrderAdapter
+from trading_bots.common.infrastructure.adapters.ticker_adapter import TickerAdapter
+from trading_bots.common.infrastructure.db_models.orders import OrderType
+from trading_bots.common.services.order import OrderService
+from trading_bots.sma_bot.settings.bot import bot_settings
+
+from .price import PriceService
 
 logger = logging.getLogger(__name__)
 

@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from sma_bot.infrastructure.db_models.tickers import TickerDB
+from trading_bots.common.infrastructure.db_models.tickers import TickerDB
 
 
 class TickerAdapter:

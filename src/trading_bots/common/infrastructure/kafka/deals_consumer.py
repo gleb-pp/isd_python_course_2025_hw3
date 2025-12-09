@@ -5,7 +5,7 @@ from confluent_kafka import Consumer
 
 from common.models.deals import DealResponse
 from common.settings.kafka import kafka_settings
-from sma_bot.services.trading import TradingService
+from trading_bots.common.services.trading import BaseTradingService
 
 logger = logging.getLogger(__name__)
 
@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 class DealsConsumer:
     """Kafka consumer for deals received from the exchange server."""
 
-    def __init__(self, trading_service: TradingService) -> None:
+    def __init__(self, trading_service: BaseTradingService) -> None:
         self.consumer = Consumer(
             {
                 "bootstrap.servers": kafka_settings.bootstrap_servers,
