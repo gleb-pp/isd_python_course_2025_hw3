@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from common.models.deals import DealResponse
 from trading_bots.common.infrastructure.db_models.orders import OrderType
 from trading_bots.common.services.order import OrderService
-from trading_bots.sma_bot.settings.bot import bot_settings
+from trading_bots.sma_bot.settings.sma import sma_settings
 
 from .models.sma import SMA
 from .portfolio import PortfolioService
@@ -34,16 +34,16 @@ class SMAService:
             ticker_sma = SMA(prices=[deal_model.price])
 
         ticker_sma.prices.append(deal_model.price)
-        if len(ticker_sma.prices) > bot_settings.long_period:
+        if len(ticker_sma.prices) > sma_settings.long_period:
             ticker_sma.prices.pop(0)
 
-        if ticker_sma.short_sma or len(ticker_sma.prices) >= bot_settings.short_period:
-            short_list = ticker_sma.prices[(-bot_settings.short_period) :]
+        if ticker_sma.short_sma or len(ticker_sma.prices) >= sma_settings.short_period:
+            short_list = ticker_sma.prices[(-sma_settings.short_period) :]
             ticker_sma.old_short_sma = ticker_sma.short_sma
             ticker_sma.short_sma = sum(short_list) / len(short_list)
 
-        if ticker_sma.long_sma or len(ticker_sma.prices) >= bot_settings.long_period:
-            long_list = ticker_sma.prices[-bot_settings.long_period :]
+        if ticker_sma.long_sma or len(ticker_sma.prices) >= sma_settings.long_period:
+            long_list = ticker_sma.prices[-sma_settings.long_period :]
             ticker_sma.old_long_sma = ticker_sma.long_sma
             ticker_sma.long_sma = sum(long_list) / len(long_list)
 

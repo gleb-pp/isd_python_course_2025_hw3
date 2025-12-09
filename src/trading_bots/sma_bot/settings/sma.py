@@ -1,7 +1,7 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class BotSettings(BaseSettings):
+class SMASettings(BaseSettings):
     """Bot SMA algorithm settings."""
 
     short_period: int = 20
@@ -15,4 +15,4 @@ class BotSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="bot_")
 
 
-bot_settings = BotSettings()
+sma_settings = SMASettings()
