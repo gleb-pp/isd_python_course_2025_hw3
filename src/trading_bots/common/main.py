@@ -2,6 +2,7 @@ import logging
 import traceback
 from random import randint
 from threading import Thread
+from typing import Union
 
 from trading_bots.common.db import db
 from trading_bots.common.infrastructure.kafka.deals_consumer import DealsConsumer
@@ -34,6 +35,7 @@ if __name__ == "__main__":
     logger.info("Starting Bot...")
     db.create_tables()
     order_producer = OrderProducer()
+    trading_service: Union[MeanReversionTradingService, SMATradingService]
     match bot_main_settings.algorithm:
         case "Mean Reversion":
             trading_service = MeanReversionTradingService(

@@ -1,6 +1,6 @@
 import logging
 
-from ...mean_reversion_bot.services.models.sma import SMA
+from .models.sma import BaseSMA
 
 logger = logging.getLogger(__name__)
 
@@ -9,7 +9,7 @@ class PriceService:
     """Container class for storing SMA."""
 
     def __init__(self) -> None:
-        self.sma_data: dict[str, SMA] = {}
+        self.sma_data: dict[str, BaseSMA] = {}
 
     def get_current_price(self, ticker_name: str) -> float | None:
         """Get current price for ticker."""
@@ -17,13 +17,13 @@ class PriceService:
             return self.sma_data[ticker_name].prices[-1]
         return None
 
-    def get_ticker_sma(self, ticker_name: str) -> SMA | None:
+    def get_ticker_sma(self, ticker_name: str) -> BaseSMA | None:
         """Get the ticker's SMA by its name."""
         if ticker_name in self.sma_data:
             return self.sma_data[ticker_name]
         return None
 
-    def update_ticker_sma(self, ticker_name: str, sma: SMA) -> None:
+    def update_ticker_sma(self, ticker_name: str, sma: BaseSMA) -> None:
         """Update price data from SMA service."""
         self.sma_data[ticker_name] = sma
         logger.info(f"SMA for the ticker {ticker_name} is updated.")

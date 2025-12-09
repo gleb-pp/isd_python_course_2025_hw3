@@ -1,15 +1,16 @@
 import logging
+from typing import cast
 
 from sqlalchemy.orm import Session
 
 from common.models.deals import DealResponse
 from trading_bots.common.infrastructure.db_models.orders import OrderType
 from trading_bots.common.services.order import OrderService
-from .portfolio import PortfolioService
+from trading_bots.common.services.portfolio import PortfolioService
+from trading_bots.common.services.price import PriceService
 from trading_bots.sma_bot.settings.sma import sma_settings
 
 from .models.sma import SMA
-from .price import PriceService
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +33,7 @@ class SMAService:
         ticker_sma = self.price_service.get_ticker_sma(deal_model.ticker_name)
         if not ticker_sma:
             ticker_sma = SMA(prices=[deal_model.price])
+        ticker_sma = cast("SMA", ticker_sma)
 
         ticker_sma.prices.append(deal_model.price)
         if len(ticker_sma.prices) > sma_settings.long_period:
@@ -52,6 +54,7 @@ class SMAService:
     def analyze_sma(self, ticker_name: str, db_conn: Session) -> None:
         """Analyze ticker SMA and make decisions if possible."""
         ticker_sma = self.price_service.get_ticker_sma(ticker_name)
+        ticker_sma = cast("SMA", ticker_sma)
         if (
             not ticker_sma
             or not ticker_sma.old_long_sma

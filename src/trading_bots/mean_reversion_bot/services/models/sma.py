@@ -1,8 +1,9 @@
-from pydantic import BaseModel, Field
+from pydantic import Field
+
+from trading_bots.common.services.models.sma import BaseSMA
 
 
-class SMA(BaseModel):
+class SMA(BaseSMA):
     """Fields for storing SMA."""
 
-    prices: list[float] = Field(default=[])
     current_sma: float | None = Field(default=None)

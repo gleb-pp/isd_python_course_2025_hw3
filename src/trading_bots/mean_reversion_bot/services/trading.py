@@ -5,10 +5,10 @@ from common.models.deals import DealResponse
 from trading_bots.common.db import db
 from trading_bots.common.infrastructure.kafka.order_producer import OrderProducer
 from trading_bots.common.services.order import OrderService
-from .portfolio import PortfolioService
 from trading_bots.common.services.trading import BaseTradingService
 
-from .price import PriceService
+from trading_bots.common.services.portfolio import PortfolioService
+from trading_bots.common.services.price import PriceService
 from .sma import SMAService
 
 logger = logging.getLogger(__name__)

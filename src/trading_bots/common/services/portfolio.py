@@ -9,6 +9,7 @@ from trading_bots.common.infrastructure.adapters.ticker_adapter import TickerAda
 from trading_bots.common.infrastructure.db_models.orders import OrderType
 from trading_bots.common.services.order import OrderService
 from trading_bots.common.settings.bot import bot_main_settings
+
 from .price import PriceService
 
 logger = logging.getLogger(__name__)
