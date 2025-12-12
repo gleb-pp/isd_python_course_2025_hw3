@@ -3,7 +3,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from common.models.orders import Order, OrderID, Position
-from trading_bots.common.infrastructure.adapters.order_adapter import OrderAdapter
+from trading_bots.common.infrastructure.adapters.orders import OrderAdapter
 from trading_bots.common.infrastructure.db_models.orders import OrderType
 from trading_bots.common.infrastructure.kafka.order_producer import OrderProducer
 

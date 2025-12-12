@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
 from common.models.orders import Order, OrderID
-from exchange.infrastructure.adapters.order_adapter import OrderAdapter
+from exchange.infrastructure.adapters.orders import OrderAdapter
 from exchange.infrastructure.kafka.deals_producer import DealsProducer
 from exchange.services.deals import DealService
 

@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 
 from common.models.deals import DealResponse
 from common.models.orders import Position
-from trading_bots.common.infrastructure.adapters.order_adapter import OrderAdapter
-from trading_bots.common.infrastructure.adapters.ticker_adapter import TickerAdapter
+from trading_bots.common.infrastructure.adapters.orders import OrderAdapter
+from trading_bots.common.infrastructure.adapters.tickers import TickerAdapter
 from trading_bots.common.infrastructure.db_models.orders import OrderType
 from trading_bots.common.services.order import OrderService
 from trading_bots.common.settings.bot import bot_main_settings
