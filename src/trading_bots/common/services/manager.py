@@ -1,10 +1,10 @@
 from sqlalchemy.orm import Session
 
 from common.models.deals import DealResponse
+from trading_bots.common.infrastructure.adapters.price import PriceAdapter
 from trading_bots.common.infrastructure.kafka.order_producer import OrderProducer
 from trading_bots.common.services.order import OrderService
 from trading_bots.common.services.portfolio import PortfolioService
-from trading_bots.common.services.price import PriceService
 
 from .trading import TradingService
 
@@ -20,12 +20,12 @@ class DealService:
     ) -> None:
         self.bot_id = bot_id
         self.order_service = OrderService(bot_id, order_producer)
-        self.price_service = PriceService()
+        self.price_adapter = PriceAdapter()
         self.portfolio_service = PortfolioService(
-            bot_id, self.order_service, self.price_service
+            bot_id, self.order_service, self.price_adapter
         )
         self.trading_service = trading_class(
-            self.order_service, self.portfolio_service, self.price_service
+            self.order_service, self.portfolio_service, self.price_adapter
         )
 
     def process_deal(self, deal_model: DealResponse, db_conn: Session) -> None:

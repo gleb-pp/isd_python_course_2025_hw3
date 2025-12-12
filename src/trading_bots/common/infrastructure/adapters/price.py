@@ -1,9 +1,9 @@
 import logging
 
-from .models.ticker_info import BaseTickerInfo
+from trading_bots.common.services.models.ticker_info import BaseTickerInfo
 
 
-class PriceService:
+class PriceAdapter:
     """Container class for storing info about ticker's prices."""
 
     def __init__(self, logger: logging.Logger | None = None) -> None:

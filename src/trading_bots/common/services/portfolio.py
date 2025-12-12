@@ -5,12 +5,11 @@ from sqlalchemy.orm import Session
 from common.models.deals import DealResponse
 from common.models.orders import Position
 from trading_bots.common.infrastructure.adapters.orders import OrderAdapter
+from trading_bots.common.infrastructure.adapters.price import PriceAdapter
 from trading_bots.common.infrastructure.adapters.tickers import TickerAdapter
 from trading_bots.common.infrastructure.db_models.orders import OrderType
 from trading_bots.common.services.order import OrderService
 from trading_bots.common.settings.bot import bot_main_settings
-
-from .price import PriceService
 
 
 class PortfolioService:
@@ -20,14 +19,14 @@ class PortfolioService:
         self,
         bot_id: int,
         order_service: OrderService,
-        price_service: PriceService,
+        price_adapter: PriceAdapter,
         logger: logging.Logger | None = None,
     ) -> None:
         self.logger = logger or logging.getLogger(__name__)
         self.money = bot_main_settings.initial_money
         self.bot_id = bot_id
         self.order_service = order_service
-        self.price_service = price_service
+        self.price_adapter = price_adapter
         self.deal_counter = 0
 
     def process_deal(self, deal_model: DealResponse, db_conn: Session) -> None:
@@ -122,7 +121,7 @@ class PortfolioService:
 
     def create_buy_order_position(self, ticker_name: str) -> Position:
         """Find the optimal price and quantity to buy the provided ticker."""
-        current_price = self.price_service.get_current_price(ticker_name)
+        current_price = self.price_adapter.get_current_price(ticker_name)
         if not current_price:
             self.logger.warning(
                 "Cannot form the order: no information about the prices."
@@ -136,7 +135,7 @@ class PortfolioService:
         self, ticker_name: str, db_conn: Session
     ) -> Position:
         """Find the optimal price and quantity to sell the provided ticker."""
-        current_price = self.price_service.get_current_price(ticker_name)
+        current_price = self.price_adapter.get_current_price(ticker_name)
         if not current_price:
             self.logger.warning(
                 "Cannot form the order: no information about the prices."
@@ -157,7 +156,7 @@ class PortfolioService:
         ticker_adapter = TickerAdapter(db_conn)
         portfolio_value = self.money
         for ticker in ticker_adapter.get_all_tickers():
-            current_price = self.price_service.get_current_price(ticker.ticker_name)
+            current_price = self.price_adapter.get_current_price(ticker.ticker_name)
             if current_price:
                 portfolio_value += ticker.quantity * current_price
         profit = portfolio_value - bot_main_settings.initial_money

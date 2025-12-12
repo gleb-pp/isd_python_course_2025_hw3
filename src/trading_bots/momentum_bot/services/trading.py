@@ -15,7 +15,7 @@ class MomentumTradingService(TradingService):
 
     def update_ticker_info(self, deal_model: DealResponse) -> None:
         """Update the ticker momentum with the incoming deal."""
-        ticker_info = self.price_service.get_ticker_info(deal_model.ticker_name)
+        ticker_info = self.price_adapter.get_ticker_info(deal_model.ticker_name)
         if not ticker_info:
             ticker_info = Momentum(prices=[deal_model.price])
         ticker_momentum = cast("Momentum", ticker_info)
@@ -32,11 +32,11 @@ class MomentumTradingService(TradingService):
                 ticker_momentum.prices[-1] / ticker_momentum.prices[0] - 1
             ) * 100
 
-        self.price_service.update_ticker_info(deal_model.ticker_name, ticker_momentum)
+        self.price_adapter.update_ticker_info(deal_model.ticker_name, ticker_momentum)
 
     def analyze_ticker(self, ticker_name: str, db_conn: Session) -> None:
         """Analyze ticker momentum and make decisions if possible."""
-        ticker_info = self.price_service.get_ticker_info(ticker_name)
+        ticker_info = self.price_adapter.get_ticker_info(ticker_name)
         ticker_momentum = cast("Momentum", ticker_info)
         if not ticker_momentum or not ticker_momentum.current_momentum:
             self.logger.info(
