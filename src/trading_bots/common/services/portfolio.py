@@ -12,15 +12,18 @@ from trading_bots.common.settings.bot import bot_main_settings
 
 from .price import PriceService
 
-logger = logging.getLogger(__name__)
-
 
 class PortfolioService:
     """Service for processing portfolio operations."""
 
     def __init__(
-        self, bot_id: int, order_service: OrderService, price_service: PriceService
+        self,
+        bot_id: int,
+        order_service: OrderService,
+        price_service: PriceService,
+        logger: logging.Logger | None = None,
     ) -> None:
+        self.logger = logger or logging.getLogger(__name__)
         self.money = bot_main_settings.initial_money
         self.bot_id = bot_id
         self.order_service = order_service
@@ -41,7 +44,7 @@ class PortfolioService:
     def _process_buy_deal(self, deal_model: DealResponse, db_conn: Session) -> None:
         """Process the message about the bot's buy deal."""
         # logging
-        logger.info(
+        self.logger.info(
             f"🟢 BOT {self.bot_id} BOUGHT: {deal_model.quantity} "
             f"{deal_model.ticker_name} @ ${deal_model.price:.2f}"
         )
@@ -60,7 +63,7 @@ class PortfolioService:
     def _process_sell_deal(self, deal_model: DealResponse, db_conn: Session) -> None:
         """Process the message about the bot's sell deal."""
         # logging
-        logger.info(
+        self.logger.info(
             f"🔴 BOT {self.bot_id} SOLD: {deal_model.quantity} "
             f"{deal_model.ticker_name} @ ${deal_model.price:.2f}"
         )
@@ -85,7 +88,7 @@ class PortfolioService:
             orders.update_order_quantity(
                 order_db, order_db.quantity - deal_model.quantity
             )
-            logger.info(
+            self.logger.info(
                 f"""
                         BOT {self.bot_id} updated the quantity
                         for the orders of {deal_model.ticker_name},
@@ -103,7 +106,7 @@ class PortfolioService:
                 and order.price * order.quantity > self.money
                 and order.exchange_order_id
             ):
-                logger.info(
+                self.logger.info(
                     f"""
                             BOT {self.bot_id} have no enought money
                             to pay for the order of {order.ticker_name}
@@ -121,7 +124,9 @@ class PortfolioService:
         """Find the optimal price and quantity to buy the provided ticker."""
         current_price = self.price_service.get_current_price(ticker_name)
         if not current_price:
-            logger.warning("Cannot form the order: no information about the prices.")
+            self.logger.warning(
+                "Cannot form the order: no information about the prices."
+            )
             return Position(price=0, quantity=0)
         price = current_price * bot_main_settings.buy_price_coef
         quantity = min(int(self.money // price), bot_main_settings.max_buy_quantity)
@@ -133,12 +138,14 @@ class PortfolioService:
         """Find the optimal price and quantity to sell the provided ticker."""
         current_price = self.price_service.get_current_price(ticker_name)
         if not current_price:
-            logger.warning("Cannot form the order: no information about the prices.")
+            self.logger.warning(
+                "Cannot form the order: no information about the prices."
+            )
             return Position(price=0, quantity=0)
         ticker_adapter = TickerAdapter(db_conn)
         ticker = ticker_adapter.get_ticker(ticker_name)
         if not ticker:
-            logger.warning("Cannot form the order: no tickers in the portfolio.")
+            self.logger.warning("Cannot form the order: no tickers in the portfolio.")
             return Position(price=0, quantity=0)
         return Position(
             price=current_price * bot_main_settings.sell_price_coef,
@@ -154,7 +161,7 @@ class PortfolioService:
             if current_price:
                 portfolio_value += ticker.quantity * current_price
         profit = portfolio_value - bot_main_settings.initial_money
-        logger.info(
+        self.logger.info(
             f"📊 BOT {self.bot_id} PORTFOLIO: "
             f"Cash=${self.money:.2f}, "
             f"Profit=${profit:.2f}, "

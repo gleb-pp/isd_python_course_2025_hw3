@@ -7,13 +7,14 @@ from common.models.deals import DealResponse
 from common.settings.kafka import kafka_settings
 from trading_bots.common.services.manager import DealService
 
-logger = logging.getLogger(__name__)
-
 
 class DealsConsumer:
     """Kafka consumer for deals received from the exchange server."""
 
-    def __init__(self, trading_service: DealService) -> None:
+    def __init__(
+        self, trading_service: DealService, logger: logging.Logger | None = None
+    ) -> None:
+        self.logger = logger or logging.getLogger(__name__)
         self.consumer = Consumer(
             {
                 "bootstrap.servers": kafka_settings.bootstrap_servers,
@@ -39,7 +40,7 @@ class DealsConsumer:
                 self.trading_service.process_deal(deal)
                 self.consumer.commit(msg)
             except Exception:
-                logger.exception("Error processing message")
+                self.logger.exception("Error processing message")
 
     def stop_consuming(self) -> None:
         """Stop the consumer gracefully."""

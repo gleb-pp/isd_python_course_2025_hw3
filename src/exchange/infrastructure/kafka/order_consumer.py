@@ -11,13 +11,12 @@ from exchange.services.orders import OrderService
 
 from .deals_producer import DealsProducer
 
-logger = logging.getLogger(__name__)
-
 
 class OrderConsumer:
     """Kafka consumer for orders."""
 
-    def __init__(self) -> None:
+    def __init__(self, logger: logging.Logger | None = None) -> None:
+        self.logger = logger or logging.getLogger(__name__)
         self.consumer = Consumer(
             {
                 "bootstrap.servers": kafka_settings.bootstrap_servers,
@@ -53,7 +52,7 @@ class OrderConsumer:
                         order_service.remove_order(order_id)
                         self.consumer.commit(msg)
             except Exception:
-                logger.exception("Error processing message")
+                self.logger.exception("Error processing message")
 
     def stop_consuming(self) -> None:
         """Stop the consumer gracefully."""

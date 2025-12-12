@@ -1,4 +1,3 @@
-import logging
 from contextlib import contextmanager
 
 from common.models.deals import DealResponse
@@ -9,8 +8,6 @@ from trading_bots.common.services.portfolio import PortfolioService
 from trading_bots.common.services.price import PriceService
 
 from .trading import TradingService
-
-logger = logging.getLogger(__name__)
 
 
 class DealService:

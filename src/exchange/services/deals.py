@@ -6,13 +6,17 @@ from exchange.infrastructure.adapters.orders import OrderAdapter
 from exchange.infrastructure.db_models.orders import OrderDB, OrderType
 from exchange.infrastructure.kafka.deals_producer import DealsProducer
 
-logger = logging.getLogger(__name__)
-
 
 class DealService:
     """Service layer for the Deals."""
 
-    def __init__(self, orders: OrderAdapter, deals_producer: DealsProducer) -> None:
+    def __init__(
+        self,
+        orders: OrderAdapter,
+        deals_producer: DealsProducer,
+        logger: logging.Logger | None = None,
+    ) -> None:
+        self.logger = logger or logging.getLogger(__name__)
         self.orders = orders
         self.deals_producer = deals_producer
         self.deals = DealAdapter(orders.db)
@@ -67,7 +71,7 @@ class DealService:
             buyer_bot_id=buyer_order.bot_id,
         )
         deal_db = self.deals.create_deal(deal_model)
-        logger.info(
+        self.logger.info(
             f"BOT {buyer_order.bot_id} BOUGHT: {deal_model.quantity} "
             f"{deal_model.ticker_name} @ ${deal_model.price:.2f}"
         )

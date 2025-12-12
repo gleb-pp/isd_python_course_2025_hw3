@@ -1,3 +1,4 @@
+import logging
 from abc import ABC, abstractmethod
 
 from sqlalchemy.orm import Session
@@ -16,10 +17,12 @@ class TradingService(ABC):
         order_service: OrderService,
         portfolio_service: PortfolioService,
         price_service: PriceService,
+        logger: logging.Logger | None = None,
     ) -> None:
         self.order_service = order_service
         self.portfolio_service = portfolio_service
         self.price_service = price_service
+        self.logger = logger or logging.getLogger(__name__)
 
     @abstractmethod
     def update_ticker_info(self, deal_model: DealResponse) -> None:

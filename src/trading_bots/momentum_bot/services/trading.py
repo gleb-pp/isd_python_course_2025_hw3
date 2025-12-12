@@ -1,4 +1,3 @@
-import logging
 from typing import cast
 
 from sqlalchemy.orm import Session
@@ -9,8 +8,6 @@ from trading_bots.common.services.trading import TradingService
 from trading_bots.momentum_bot.settings.momentum import momentum_settings
 
 from .models.momentum import Momentum
-
-logger = logging.getLogger(__name__)
 
 
 class MomentumTradingService(TradingService):
@@ -42,7 +39,7 @@ class MomentumTradingService(TradingService):
         ticker_info = self.price_service.get_ticker_info(ticker_name)
         ticker_momentum = cast("Momentum", ticker_info)
         if not ticker_momentum or not ticker_momentum.current_momentum:
-            logger.info(
+            self.logger.info(
                 f"""
                 Skipping the analyzing of the ticker {ticker_name}
                 due to the insufficient number of deals.
@@ -53,7 +50,7 @@ class MomentumTradingService(TradingService):
         current_price = ticker_momentum.prices[-1]
 
         if ticker_momentum.current_momentum >= momentum_settings.upper_band:
-            logger.info(
+            self.logger.info(
                 f"🎯 BUY SIGNAL: {ticker_name} - "
                 f"Momentum({ticker_momentum.current_momentum:.2f}%) >= "
                 f"Upper Band({momentum_settings.upper_band:.2f}%) - "
@@ -67,7 +64,7 @@ class MomentumTradingService(TradingService):
                 db_conn=db_conn,
             )
         elif ticker_momentum.current_momentum <= momentum_settings.lower_band:
-            logger.info(
+            self.logger.info(
                 f"🎯 SELL SIGNAL: {ticker_name} - "
                 f"Momentum({ticker_momentum.current_momentum:.2f}%) <= "
                 f"Lower Band({momentum_settings.lower_band:.2f}%) - "

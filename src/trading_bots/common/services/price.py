@@ -2,13 +2,12 @@ import logging
 
 from .models.ticker_info import BaseTickerInfo
 
-logger = logging.getLogger(__name__)
-
 
 class PriceService:
     """Container class for storing info about ticker's prices."""
 
-    def __init__(self) -> None:
+    def __init__(self, logger: logging.Logger | None = None) -> None:
+        self.logger = logger or logging.getLogger(__name__)
         self.tickers_data: dict[str, BaseTickerInfo] = {}
 
     def get_current_price(self, ticker_name: str) -> float | None:
@@ -26,4 +25,4 @@ class PriceService:
     def update_ticker_info(self, ticker_name: str, ticker_info: BaseTickerInfo) -> None:
         """Update price data from the trading service."""
         self.tickers_data[ticker_name] = ticker_info
-        logger.info(f"SMA for the ticker {ticker_name} is updated.")
+        self.logger.info(f"SMA for the ticker {ticker_name} is updated.")

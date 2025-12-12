@@ -1,4 +1,3 @@
-import logging
 from statistics import stdev
 from typing import cast
 
@@ -12,8 +11,6 @@ from trading_bots.mean_reversion_bot.settings.mean_reversion import (
 )
 
 from .models.sma import SMA
-
-logger = logging.getLogger(__name__)
 
 
 class MeanReversionTradingService(TradingService):
@@ -44,7 +41,7 @@ class MeanReversionTradingService(TradingService):
         ticker_sma = self.price_service.get_ticker_info(ticker_name)
         ticker_sma = cast("SMA", ticker_sma)
         if not ticker_sma or not ticker_sma.current_sma:
-            logger.info(
+            self.logger.info(
                 f"""
                 Skipping the analyzing of the ticker {ticker_name}
                 due to the insufficient number of deals.
@@ -58,7 +55,7 @@ class MeanReversionTradingService(TradingService):
         current_price = ticker_sma.prices[-1]
 
         if current_price <= lower_band:
-            logger.info(
+            self.logger.info(
                 f"🎯 BUY SIGNAL: {ticker_name} - "
                 f"Price({current_price:.2f}) <= Lower Band({lower_band:.2f}) - "
                 f"SMA({ticker_sma.current_sma:.2f}) - Upper Band({upper_band:.2f})"
@@ -71,7 +68,7 @@ class MeanReversionTradingService(TradingService):
                 db_conn=db_conn,
             )
         elif current_price >= upper_band:
-            logger.info(
+            self.logger.info(
                 f"🎯 SELL SIGNAL: {ticker_name} - "
                 f"Price({current_price:.2f}) >= Upper Band({upper_band:.2f}) - "
                 f"SMA({ticker_sma.current_sma:.2f}) - Lower Band({lower_band:.2f})"

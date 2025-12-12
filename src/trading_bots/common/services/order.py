@@ -7,13 +7,17 @@ from trading_bots.common.infrastructure.adapters.orders import OrderAdapter
 from trading_bots.common.infrastructure.db_models.orders import OrderType
 from trading_bots.common.infrastructure.kafka.order_producer import OrderProducer
 
-logger = logging.getLogger(__name__)
-
 
 class OrderService:
     """Service for processing orders."""
 
-    def __init__(self, bot_id: int, order_producer: OrderProducer) -> None:
+    def __init__(
+        self,
+        bot_id: int,
+        order_producer: OrderProducer,
+        logger: logging.Logger | None = None,
+    ) -> None:
+        self.logger = logger or logging.getLogger(__name__)
         self.bot_id = bot_id
         self.order_producer = order_producer
 
@@ -37,7 +41,7 @@ class OrderService:
         order_adapter = OrderAdapter(db_conn)
         order_adapter.create_order(order)
         self.order_producer.send_create_order(order.model_dump())
-        logger.info(
+        self.logger.info(
             f"📈 BOT {self.bot_id} CREATING {order_type.value} ORDER: "
             f"{position.quantity} {ticker_name} @ ${position.price:.2f}"
         )
@@ -49,7 +53,7 @@ class OrderService:
         if not order_db:
             return
         order_id = OrderID(ticker_name=order_db.ticker_name, bot_id=self.bot_id)
-        logger.info(
+        self.logger.info(
             f"📈 BOT {self.bot_id} REMOVING {order_db.order_type.value} ORDER: "
             f"{order_db.quantity} {ticker_name} @ ${order_db.price:.2f}"
         )

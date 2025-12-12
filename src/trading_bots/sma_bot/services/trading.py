@@ -1,4 +1,3 @@
-import logging
 from typing import cast
 
 from sqlalchemy.orm import Session
@@ -9,8 +8,6 @@ from trading_bots.common.services.trading import TradingService
 from trading_bots.sma_bot.settings.sma import sma_settings
 
 from .models.sma import SMA
-
-logger = logging.getLogger(__name__)
 
 
 class SMATradingService(TradingService):
@@ -50,7 +47,7 @@ class SMATradingService(TradingService):
             or not ticker_sma.old_short_sma
             or not ticker_sma.short_sma
         ):
-            logger.info(
+            self.logger.info(
                 f"""
                         Skipping the analyzing of the ticker {ticker_name}
                         due to the insufficient number of deals.
@@ -61,7 +58,7 @@ class SMATradingService(TradingService):
             ticker_sma.old_short_sma <= ticker_sma.old_long_sma
             and ticker_sma.short_sma > ticker_sma.long_sma
         ):
-            logger.info(
+            self.logger.info(
                 f"🎯 BUY SIGNAL: {ticker_name} - "
                 f"SMA20({ticker_sma.short_sma:.2f}) > SMA50({ticker_sma.long_sma:.2f})"
             )
@@ -76,7 +73,7 @@ class SMATradingService(TradingService):
             ticker_sma.old_short_sma >= ticker_sma.old_long_sma
             and ticker_sma.short_sma < ticker_sma.long_sma
         ):
-            logger.info(
+            self.logger.info(
                 f"🎯 SELL SIGNAL: {ticker_name} - "
                 f"SMA20({ticker_sma.short_sma:.2f}) < SMA50({ticker_sma.long_sma:.2f})"
             )
