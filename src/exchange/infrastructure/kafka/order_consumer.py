@@ -1,15 +1,11 @@
-import json
 import logging
 from contextlib import contextmanager
 
 from confluent_kafka import Consumer
 
-from common.models.orders import Order, OrderID
 from common.settings.kafka import kafka_settings
 from exchange.db import db
-from exchange.services.orders import OrderService
-
-from .deals_producer import DealsProducer
+from exchange.services.order_processor import OrderProcessor
 
 
 class OrderConsumer:
@@ -25,7 +21,7 @@ class OrderConsumer:
                 "enable.auto.commit": False,
             }
         )
-        self.deals_producer = DealsProducer()
+        self.order_processor = OrderProcessor()
         self.running = False
 
     def start_consuming(self) -> None:
@@ -41,15 +37,7 @@ class OrderConsumer:
                 if msg is None or msg.error():
                     continue
                 with contextmanager(db.get_db)() as db_conn:
-                    order_service = OrderService(db_conn, self.deals_producer)
-                    data = json.loads(msg.value().decode("utf-8"))
-                    if msg.topic() == kafka_settings.orders_create_topic:
-                        order = Order.model_validate(data)
-                        order_service.create_order(order)
-                        self.consumer.commit(msg)
-                    elif msg.topic() == kafka_settings.orders_remove_topic:
-                        order_id = OrderID.model_validate(data)
-                        order_service.remove_order(order_id)
+                    if self.order_processor.process_message(msg, db_conn):
                         self.consumer.commit(msg)
             except Exception:
                 self.logger.exception("Error processing message")
