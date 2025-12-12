@@ -18,7 +18,7 @@ class MeanReversionTradingService(TradingService):
 
     def update_ticker_info(self, deal_model: DealResponse) -> None:
         """Update the ticker SMA with the incoming deal."""
-        ticker_sma = self.price_adapter.get_ticker_info(deal_model.ticker_name)
+        ticker_sma = self.price_adapter.get_ticker_price_info(deal_model.ticker_name)
         if not ticker_sma:
             ticker_sma = SMA(prices=[deal_model.price])
         ticker_sma = cast("SMA", ticker_sma)
@@ -34,11 +34,11 @@ class MeanReversionTradingService(TradingService):
             long_list = ticker_sma.prices[-mean_reversion_setting.sma_period :]
             ticker_sma.current_sma = sum(long_list) / len(long_list)
 
-        self.price_adapter.update_ticker_info(deal_model.ticker_name, ticker_sma)
+        self.price_adapter.update_ticker_price_info(deal_model.ticker_name, ticker_sma)
 
     def analyze_ticker(self, ticker_name: str, db_conn: Session) -> None:
         """Analyze ticker SMA and make decisions if possible."""
-        ticker_sma = self.price_adapter.get_ticker_info(ticker_name)
+        ticker_sma = self.price_adapter.get_ticker_price_info(ticker_name)
         ticker_sma = cast("SMA", ticker_sma)
         if not ticker_sma or not ticker_sma.current_sma:
             self.logger.info(

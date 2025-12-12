@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 
 
-class BaseTickerInfo(BaseModel):
+class TickerPriceInfo(BaseModel):
     """Fields for storing ticker info."""
 
     prices: list[float] = Field(default=[])
