@@ -1,10 +1,11 @@
-import json
 import logging
+from contextlib import contextmanager
 
 from confluent_kafka import Consumer
 
-from common.models.deals import DealResponse
 from common.settings.kafka import kafka_settings
+from trading_bots.common.db import db
+from trading_bots.common.services.deal_processor import DealProcessor
 from trading_bots.common.services.manager import DealService
 
 
@@ -23,7 +24,7 @@ class DealsConsumer:
                 "enable.auto.commit": False,
             }
         )
-        self.trading_service = trading_service
+        self.deal_processor = DealProcessor(trading_service)
 
     def start_consuming(self) -> None:
         """Start consuming messages from the deals topic."""
@@ -35,10 +36,9 @@ class DealsConsumer:
                 msg = self.consumer.poll(1.0)
                 if msg is None or msg.error():
                     continue
-                data = json.loads(msg.value().decode("utf-8"))
-                deal = DealResponse.model_validate(data)
-                self.trading_service.process_deal(deal)
-                self.consumer.commit(msg)
+                with contextmanager(db.get_db)() as db_conn:
+                    if self.deal_processor.process_kafka_deal(msg, db_conn):
+                        self.consumer.commit(msg)
             except Exception:
                 self.logger.exception("Error processing message")
 

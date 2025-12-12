@@ -22,10 +22,8 @@ class OrderService:
         """Create a new order in the system."""
         order_db = self.orders.create_order(order_model)
         self.deal_service.search_deals(order_db)
-        self.db.commit()
 
     def remove_order(self, order_id: OrderID) -> None:
         """Delete the existing order from the system."""
         order_db = self.orders.get_order(order_id)
         self.orders.delete_order(order_db)
-        self.db.commit()
