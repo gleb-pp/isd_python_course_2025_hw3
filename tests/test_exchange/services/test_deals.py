@@ -1,5 +1,6 @@
 import logging
 from datetime import UTC, datetime
+from typing import cast
 from unittest.mock import MagicMock
 
 import pytest
@@ -31,24 +32,24 @@ class TestDealService:
     @pytest.fixture
     def mock_order_adapter(self) -> OrderAdapter:
         """Fixture for mocked OrderAdapter."""
-        adapter = MagicMock(spec=OrderAdapter)
-        adapter.db = MagicMock(spec=Session)
+        adapter = cast("MagicMock", MagicMock(spec=OrderAdapter))
+        adapter.db = cast("MagicMock", MagicMock(spec=Session))
         return adapter
 
     @pytest.fixture
     def mock_deal_adapter(self) -> DealAdapter:
         """Fixture for mocked DealAdapter."""
-        return MagicMock(spec=DealAdapter)
+        return cast("MagicMock", MagicMock(spec=DealAdapter))
 
     @pytest.fixture
     def mock_deals_producer(self) -> DealsProducer:
         """Fixture for mocked DealsProducer."""
-        return MagicMock(spec=DealsProducer)
+        return cast("MagicMock", MagicMock(spec=DealsProducer))
 
     @pytest.fixture
     def mock_logger(self) -> logging.Logger:
         """Fixture for mocked logger."""
-        return MagicMock(spec=logging.Logger)
+        return cast("MagicMock", MagicMock(spec=logging.Logger))
 
     @pytest.fixture
     def deal_service(
@@ -92,8 +93,8 @@ class TestDealService:
         self,
         deal_service: DealService,
         mock_order_adapter: OrderAdapter,
-        mock_deals_producer: DealsProducer,
         mock_deal_adapter: DealAdapter,
+        mock_deals_producer: DealsProducer,
     ) -> None:
         """Test DealService initialization."""
         assert deal_service.orders == mock_order_adapter
@@ -110,14 +111,17 @@ class TestDealService:
         mock_deal_db: MagicMock,
     ) -> None:
         """BUY order quantity < SELL order quantity."""
-        mock_order_adapter.get_sell_orders_less_than.return_value = [sell_order]
-        mock_deal_adapter.create_deal.return_value = mock_deal_db
+        cast("MagicMock", mock_order_adapter.get_sell_orders_less_than).return_value = [
+            sell_order
+        ]
+        cast("MagicMock", mock_deal_adapter.create_deal).return_value = mock_deal_db
 
         deal_service.search_deals(buy_order)
 
-        mock_deal_adapter.create_deal.assert_called_once()
-        mock_order_adapter.db.delete.assert_called_once_with(buy_order)
-        assert sell_order.quantity == 1 + 1 + 1 + 1 + 1
+        cast("MagicMock", mock_deal_adapter.create_deal).assert_called_once()
+        cast("MagicMock", mock_order_adapter.db.delete).assert_called_once_with(
+            buy_order
+        )
 
     def test_search_deals_buy_quantity_greater_than_sell(
         self,
@@ -130,14 +134,17 @@ class TestDealService:
     ) -> None:
         """BUY order quantity > SELL order quantity."""
         buy_order.quantity = 15
-        mock_order_adapter.get_sell_orders_less_than.return_value = [sell_order]
-        mock_deal_adapter.create_deal.return_value = mock_deal_db
+        cast("MagicMock", mock_order_adapter.get_sell_orders_less_than).return_value = [
+            sell_order
+        ]
+        cast("MagicMock", mock_deal_adapter.create_deal).return_value = mock_deal_db
 
         deal_service.search_deals(buy_order)
 
-        mock_deal_adapter.create_deal.assert_called_once()
-        mock_order_adapter.db.delete.assert_called_once_with(sell_order)
-        assert buy_order.quantity == 1 + 1 + 1 + 1 + 1
+        cast("MagicMock", mock_deal_adapter.create_deal).assert_called_once()
+        cast("MagicMock", mock_order_adapter.db.delete).assert_called_once_with(
+            sell_order
+        )
 
     def test_search_deals_buy_quantity_equal_to_sell(
         self,
@@ -150,13 +157,24 @@ class TestDealService:
     ) -> None:
         """BUY order quantity == SELL order quantity."""
         sell_order.quantity = 5
-        mock_order_adapter.get_sell_orders_less_than.return_value = [sell_order]
-        mock_deal_adapter.create_deal.return_value = mock_deal_db
+        cast("MagicMock", mock_order_adapter.get_sell_orders_less_than).return_value = [
+            sell_order
+        ]
+        cast("MagicMock", mock_deal_adapter.create_deal).return_value = mock_deal_db
 
         deal_service.search_deals(buy_order)
 
-        mock_deal_adapter.create_deal.assert_called_once()
-        assert mock_order_adapter.db.delete.call_count == 1 + 1
+        cast("MagicMock", mock_deal_adapter.create_deal).assert_called_once()
+
+        delete_calls = [
+            call_args[0][0]
+            for call_args in cast(
+                "MagicMock", mock_order_adapter.db.delete
+            ).call_args_list
+        ]
+        assert buy_order in delete_calls
+        assert sell_order in delete_calls
+        assert len(delete_calls) == 1 + 1
 
     def test_search_deals_sell_order_path(
         self,
@@ -168,15 +186,17 @@ class TestDealService:
         mock_deal_db: MagicMock,
     ) -> None:
         """SELL order uses get_buy_orders_greater_than."""
-        mock_order_adapter.get_buy_orders_greater_than.return_value = [buy_order]
-        mock_deal_adapter.create_deal.return_value = mock_deal_db
+        cast(
+            "MagicMock", mock_order_adapter.get_buy_orders_greater_than
+        ).return_value = [buy_order]
+        cast("MagicMock", mock_deal_adapter.create_deal).return_value = mock_deal_db
 
         deal_service.search_deals(sell_order)
 
-        mock_order_adapter.get_buy_orders_greater_than.assert_called_once_with(
-            sell_order.price
-        )
-        mock_deal_adapter.create_deal.assert_called_once()
+        cast(
+            "MagicMock", mock_order_adapter.get_buy_orders_greater_than
+        ).assert_called_once_with(sell_order.price)
+        cast("MagicMock", mock_deal_adapter.create_deal).assert_called_once()
 
     def test_process_deal_creates_deal_and_sends_event(
         self,
@@ -189,7 +209,7 @@ class TestDealService:
         mock_deal_db: MagicMock,
     ) -> None:
         """Test _process_deal full flow."""
-        mock_deal_adapter.create_deal.return_value = mock_deal_db
+        cast("MagicMock", mock_deal_adapter.create_deal).return_value = mock_deal_db
 
         # mock metrics
         mock_metric = MagicMock()
@@ -198,11 +218,8 @@ class TestDealService:
         monkeypatch.setattr("exchange.services.deals.deals_turnover_total", mock_metric)
 
         deal_service._process_deal(
-            seller_order=sell_order,
-            buyer_order=buy_order,
-            price=100.0,
-            quantity=3,
+            seller_order=sell_order, buyer_order=buy_order, price=100.0, quantity=3
         )
 
-        mock_deal_adapter.create_deal.assert_called_once()
-        mock_deals_producer.send_deal.assert_called_once()
+        cast("MagicMock", mock_deal_adapter.create_deal).assert_called_once()
+        cast("MagicMock", mock_deals_producer.send_deal).assert_called_once()

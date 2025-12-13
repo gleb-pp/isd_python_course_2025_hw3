@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, cast
 from unittest.mock import MagicMock, create_autospec
 
 import pytest
@@ -47,7 +47,6 @@ class TestOrderAdapter:
     def test_initialization(self, mock_session: Session) -> None:
         """Test OrderAdapter initialization."""
         adapter = OrderAdapter(mock_session)
-
         assert adapter.db == mock_session
         assert isinstance(adapter.db, Session)
 
@@ -70,16 +69,15 @@ class TestOrderAdapter:
         sample_order_data["order_type"] = order_type
         order_model = Order(**sample_order_data)
 
-        mock_session.add = MagicMock()
-        mock_session.flush = MagicMock()
+        add_mock = cast("MagicMock", mock_session.add)
+        flush_mock = cast("MagicMock", mock_session.flush)
 
         result = order_adapter.create_order(order_model)
 
-        mock_session.add.assert_called_once()
-        mock_session.flush.assert_called_once()
+        add_mock.assert_called_once()
+        flush_mock.assert_called_once()
 
-        added_order = mock_session.add.call_args[0][0]
-
+        added_order = add_mock.call_args[0][0]
         assert isinstance(added_order, OrderDB)
         assert added_order.ticker_name == order_model.ticker_name
         assert added_order.order_type == expected_db_type
@@ -95,13 +93,14 @@ class TestOrderAdapter:
         sample_order_model: Order,
     ) -> None:
         """Test exception handling during order creation."""
-        mock_session.add = MagicMock()
-        mock_session.flush = MagicMock(side_effect=Exception("DB error"))
+        add_mock = cast("MagicMock", mock_session.add)
+        flush_mock = cast("MagicMock", mock_session.flush)
+        flush_mock.side_effect = Exception("DB error")
 
         with pytest.raises(Exception, match="DB error"):
             order_adapter.create_order(sample_order_model)
 
-        mock_session.add.assert_called_once()
+        add_mock.assert_called_once()
 
     def test_get_order_success(
         self,
@@ -111,17 +110,16 @@ class TestOrderAdapter:
     ) -> None:
         """Test successful order retrieval."""
         mock_order = MagicMock(spec=OrderDB)
-
         query_mock = MagicMock()
         filter_mock = MagicMock()
 
-        mock_session.query.return_value = query_mock
-        query_mock.filter.return_value = filter_mock
-        filter_mock.first.return_value = mock_order
+        cast("MagicMock", mock_session.query).return_value = query_mock
+        cast("MagicMock", query_mock.filter).return_value = filter_mock
+        cast("MagicMock", filter_mock.first).return_value = mock_order
 
         result = order_adapter.get_order(sample_order_id)
 
-        mock_session.query.assert_called_once_with(OrderDB)
+        cast("MagicMock", mock_session.query).assert_called_once_with(OrderDB)
         assert result == mock_order
 
     def test_get_order_not_found(
@@ -134,9 +132,9 @@ class TestOrderAdapter:
         query_mock = MagicMock()
         filter_mock = MagicMock()
 
-        mock_session.query.return_value = query_mock
-        query_mock.filter.return_value = filter_mock
-        filter_mock.first.return_value = None
+        cast("MagicMock", mock_session.query).return_value = query_mock
+        cast("MagicMock", query_mock.filter).return_value = filter_mock
+        cast("MagicMock", filter_mock.first).return_value = None
 
         with pytest.raises(order_errors.OrderNotFoundError):
             order_adapter.get_order(sample_order_id)
@@ -147,20 +145,19 @@ class TestOrderAdapter:
         mock_session: Session,
     ) -> None:
         """Test retrieving sell orders with price less than or equal to given value."""
-        mock_orders: list[OrderDB] = [MagicMock(spec=OrderDB)]
-
+        mock_orders = [MagicMock(spec=OrderDB)]
         query_mock = MagicMock()
         filter_mock = MagicMock()
         order_by_mock = MagicMock()
 
-        mock_session.query.return_value = query_mock
-        query_mock.filter.return_value = filter_mock
-        filter_mock.order_by.return_value = order_by_mock
-        order_by_mock.all.return_value = mock_orders
+        cast("MagicMock", mock_session.query).return_value = query_mock
+        cast("MagicMock", query_mock.filter).return_value = filter_mock
+        cast("MagicMock", filter_mock.order_by).return_value = order_by_mock
+        cast("MagicMock", order_by_mock.all).return_value = mock_orders
 
         result = order_adapter.get_sell_orders_less_than(100.0)
 
-        mock_session.query.assert_called_once_with(OrderDB)
+        cast("MagicMock", mock_session.query).assert_called_once_with(OrderDB)
         assert result == mock_orders
 
     def test_get_buy_orders_greater_than(
@@ -169,20 +166,19 @@ class TestOrderAdapter:
         mock_session: Session,
     ) -> None:
         """Test retrieving buy orders with price greater than the given value."""
-        mock_orders: list[OrderDB] = [MagicMock(spec=OrderDB)]
-
+        mock_orders = [MagicMock(spec=OrderDB)]
         query_mock = MagicMock()
         filter_mock = MagicMock()
         order_by_mock = MagicMock()
 
-        mock_session.query.return_value = query_mock
-        query_mock.filter.return_value = filter_mock
-        filter_mock.order_by.return_value = order_by_mock
-        order_by_mock.all.return_value = mock_orders
+        cast("MagicMock", mock_session.query).return_value = query_mock
+        cast("MagicMock", query_mock.filter).return_value = filter_mock
+        cast("MagicMock", filter_mock.order_by).return_value = order_by_mock
+        cast("MagicMock", order_by_mock.all).return_value = mock_orders
 
         result = order_adapter.get_buy_orders_greater_than(200.0)
 
-        mock_session.query.assert_called_once_with(OrderDB)
+        cast("MagicMock", mock_session.query).assert_called_once_with(OrderDB)
         assert result == mock_orders
 
     def test_delete_order(
@@ -192,8 +188,8 @@ class TestOrderAdapter:
     ) -> None:
         """Test order deletion."""
         mock_order = MagicMock(spec=OrderDB)
-        mock_session.delete = MagicMock()
+        delete_mock = cast("MagicMock", mock_session.delete)
 
         order_adapter.delete_order(mock_order)
 
-        mock_session.delete.assert_called_once_with(mock_order)
+        delete_mock.assert_called_once_with(mock_order)

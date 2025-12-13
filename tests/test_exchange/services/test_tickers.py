@@ -1,3 +1,4 @@
+from typing import cast
 from unittest.mock import MagicMock
 
 import pytest
@@ -22,7 +23,7 @@ class TestTickerService:
     @pytest.fixture
     def mock_ticker_adapter(self) -> TickerAdapter:
         """Fixture for mocked TickerAdapter."""
-        return MagicMock(spec=TickerAdapter)
+        return cast("MagicMock", MagicMock(spec=TickerAdapter))
 
     @pytest.fixture
     def ticker_service(
@@ -61,8 +62,10 @@ class TestTickerService:
         """Test creating a new ticker."""
         ticker_service.create_ticker(sample_ticker_base)
 
-        mock_ticker_adapter.create_ticker.assert_called_once_with(sample_ticker_base)
-        mock_db.commit.assert_called_once()
+        cast("MagicMock", mock_ticker_adapter.create_ticker).assert_called_once_with(
+            sample_ticker_base
+        )
+        cast("MagicMock", mock_db.commit).assert_called_once()
 
     def test_remove_ticker(
         self,
@@ -72,13 +75,19 @@ class TestTickerService:
         sample_ticker_db: MagicMock,
     ) -> None:
         """Test removing an existing ticker."""
-        mock_ticker_adapter.get_ticker.return_value = sample_ticker_db
+        cast("MagicMock", mock_ticker_adapter.get_ticker).return_value = (
+            sample_ticker_db
+        )
 
         result = ticker_service.remove_ticker("AAPL")
 
-        mock_ticker_adapter.get_ticker.assert_called_once_with("AAPL")
-        mock_ticker_adapter.delete_ticker.assert_called_once_with(sample_ticker_db)
-        mock_db.commit.assert_called_once()
+        cast("MagicMock", mock_ticker_adapter.get_ticker).assert_called_once_with(
+            "AAPL"
+        )
+        cast("MagicMock", mock_ticker_adapter.delete_ticker).assert_called_once_with(
+            sample_ticker_db
+        )
+        cast("MagicMock", mock_db.commit).assert_called_once()
         assert isinstance(result, Success)
         assert result.success is True
 
@@ -100,15 +109,15 @@ class TestTickerService:
         mock_ticker_2.current_price = 260.0
         mock_ticker_2.emittent = "Microsoft"
 
-        mock_ticker_adapter.get_active_tickers.return_value = [
+        cast("MagicMock", mock_ticker_adapter.get_active_tickers).return_value = [
             mock_ticker_1,
             mock_ticker_2,
         ]
 
         result = ticker_service.get_active_tickers()
 
-        mock_ticker_adapter.get_active_tickers.assert_called_once()
-        assert len(result) == len(mock_ticker_adapter.get_active_tickers.return_value)
+        cast("MagicMock", mock_ticker_adapter.get_active_tickers).assert_called_once()
+        assert len(result) == 1 + 1
         assert all(isinstance(t, TickerBase) for t in result)
         assert result[0].name == "AAPL"
         assert result[1].name == "MSFT"

@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, cast
 from unittest.mock import MagicMock, create_autospec
 
 import pytest
@@ -48,15 +48,15 @@ class TestDealAdapter:
         self, deal_adapter: DealAdapter, mock_session: Session, sample_deal_model: Deal
     ) -> None:
         """Test exception handling during database operations."""
-        mock_session.add = MagicMock()
-        mock_session.flush = MagicMock(
-            side_effect=Exception("Database connection error")
-        )
+        mock_session_add = cast("MagicMock", mock_session.add)
+        mock_session_flush = cast("MagicMock", mock_session.flush)
+
+        mock_session_flush.side_effect = Exception("Database connection error")
 
         with pytest.raises(Exception, match="Database connection error"):
             deal_adapter.create_deal(sample_deal_model)
 
-        mock_session.add.assert_called_once()
+        mock_session_add.assert_called_once()
 
     @pytest.mark.parametrize(
         ("field", "value", "expected_ticker"),
@@ -82,16 +82,21 @@ class TestDealAdapter:
         modified_data[field] = value
 
         deal_model = Deal(**modified_data)
-        mock_session.add = MagicMock()
-        mock_session.flush = MagicMock()
+
+        # Используем cast для моков
+        mock_session_add = cast("MagicMock", mock_session.add)
+        mock_session_flush = cast("MagicMock", mock_session.flush)
+
+        # Сбрасываем вызовы, чтобы не было конфликтов
+        mock_session_add.reset_mock()
+        mock_session_flush.reset_mock()
 
         result = deal_adapter.create_deal(deal_model)
 
-        mock_session.add.assert_called_once()
-        call_arg = mock_session.add.call_args[0][0]
+        mock_session_add.assert_called_once()
+        call_arg = mock_session_add.call_args[0][0]
 
         assert getattr(call_arg, field) == value
-
         assert call_arg.ticker_name == expected_ticker
 
         for key in modified_data:

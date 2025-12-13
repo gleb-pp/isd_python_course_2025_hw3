@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, cast
 from unittest.mock import MagicMock, create_autospec
 
 import pytest
@@ -41,7 +41,6 @@ class TestTickerAdapter:
     def test_initialization(self, mock_session: Session) -> None:
         """Test TickerAdapter initialization."""
         adapter = TickerAdapter(mock_session)
-
         assert adapter.db == mock_session
         assert isinstance(adapter.db, Session)
 
@@ -52,21 +51,19 @@ class TestTickerAdapter:
         sample_ticker_base: TickerBase,
     ) -> None:
         """Test successful ticker creation."""
-        # _assert_event_not_exits uses query().scalar()
         query_mock = MagicMock()
-        query_mock.scalar.return_value = False
-        mock_session.query.return_value = query_mock
+        cast("MagicMock", mock_session.query).return_value = query_mock
+        cast("MagicMock", query_mock.scalar).return_value = False
 
-        mock_session.add = MagicMock()
-        mock_session.flush = MagicMock()
+        add_mock = cast("MagicMock", mock_session.add)
+        flush_mock = cast("MagicMock", mock_session.flush)
 
         result = ticker_adapter.create_ticker(sample_ticker_base)
 
-        mock_session.add.assert_called_once()
-        mock_session.flush.assert_called_once()
+        add_mock.assert_called_once()
+        flush_mock.assert_called_once()
 
-        added_ticker = mock_session.add.call_args[0][0]
-
+        added_ticker = add_mock.call_args[0][0]
         assert isinstance(added_ticker, TickerDB)
         assert added_ticker.name == sample_ticker_base.name
         assert added_ticker.base_price == sample_ticker_base.base_price
@@ -80,10 +77,10 @@ class TestTickerAdapter:
         mock_session: Session,
         sample_ticker_base: TickerBase,
     ) -> None:
-        """Test TickerExistsError when ticker already exists."""
+        """Test ticker creation when ticker already exists."""
         query_mock = MagicMock()
-        query_mock.scalar.return_value = True
-        mock_session.query.return_value = query_mock
+        cast("MagicMock", mock_session.query).return_value = query_mock
+        cast("MagicMock", query_mock.scalar).return_value = True
 
         with pytest.raises(
             ticker_errors.TickerExistsError,
@@ -96,19 +93,18 @@ class TestTickerAdapter:
         ticker_adapter: TickerAdapter,
         mock_session: Session,
     ) -> None:
-        """Test successful ticker retrieval."""
+        """Test successful retrieval of a ticker."""
         mock_ticker = MagicMock(spec=TickerDB)
-
         query_mock = MagicMock()
         filter_mock = MagicMock()
 
-        mock_session.query.return_value = query_mock
-        query_mock.filter.return_value = filter_mock
-        filter_mock.first.return_value = mock_ticker
+        cast("MagicMock", mock_session.query).return_value = query_mock
+        cast("MagicMock", query_mock.filter).return_value = filter_mock
+        cast("MagicMock", filter_mock.first).return_value = mock_ticker
 
         result = ticker_adapter.get_ticker("AAPL")
 
-        mock_session.query.assert_called_once_with(TickerDB)
+        cast("MagicMock", mock_session.query).assert_called_once_with(TickerDB)
         assert result == mock_ticker
 
     def test_get_ticker_not_found(
@@ -116,18 +112,15 @@ class TestTickerAdapter:
         ticker_adapter: TickerAdapter,
         mock_session: Session,
     ) -> None:
-        """Test TickerNotFoundError when ticker does not exist."""
+        """Test retrieval of a non-existent ticker."""
         query_mock = MagicMock()
         filter_mock = MagicMock()
 
-        mock_session.query.return_value = query_mock
-        query_mock.filter.return_value = filter_mock
-        filter_mock.first.return_value = None
+        cast("MagicMock", mock_session.query).return_value = query_mock
+        cast("MagicMock", query_mock.filter).return_value = filter_mock
+        cast("MagicMock", filter_mock.first).return_value = None
 
-        with pytest.raises(
-            ticker_errors.TickerNotFoundError,
-            match="AAPL",
-        ):
+        with pytest.raises(ticker_errors.TickerNotFoundError, match="AAPL"):
             ticker_adapter.get_ticker("AAPL")
 
     def test_delete_ticker(
@@ -135,29 +128,28 @@ class TestTickerAdapter:
         ticker_adapter: TickerAdapter,
         mock_session: Session,
     ) -> None:
-        """Test ticker deletion."""
+        """Test deletion of a ticker."""
         mock_ticker = MagicMock(spec=TickerDB)
-        mock_session.delete = MagicMock()
+        delete_mock = cast("MagicMock", mock_session.delete)
 
         ticker_adapter.delete_ticker(mock_ticker)
 
-        mock_session.delete.assert_called_once_with(mock_ticker)
+        delete_mock.assert_called_once_with(mock_ticker)
 
     def test_get_active_tickers(
         self,
         ticker_adapter: TickerAdapter,
         mock_session: Session,
     ) -> None:
-        """Test retrieving all active tickers."""
-        mock_tickers: list[TickerDB] = [MagicMock(spec=TickerDB)]
-
+        """Test retrieval of all active tickers."""
+        mock_tickers = [MagicMock(spec=TickerDB)]
         query_mock = MagicMock()
-        mock_session.query.return_value = query_mock
-        query_mock.all.return_value = mock_tickers
+        cast("MagicMock", mock_session.query).return_value = query_mock
+        cast("MagicMock", query_mock.all).return_value = mock_tickers
 
         result = ticker_adapter.get_active_tickers()
 
-        mock_session.query.assert_called_once_with(TickerDB)
+        cast("MagicMock", mock_session.query).assert_called_once_with(TickerDB)
         assert result == mock_tickers
 
     def test_assert_event_not_exits_when_not_exists(
@@ -165,10 +157,10 @@ class TestTickerAdapter:
         ticker_adapter: TickerAdapter,
         mock_session: Session,
     ) -> None:
-        """Test _assert_event_not_exits does nothing when ticker does not exist."""
+        """Test _assert_event_not_exits when ticker does not exist."""
         query_mock = MagicMock()
-        query_mock.scalar.return_value = False
-        mock_session.query.return_value = query_mock
+        cast("MagicMock", mock_session.query).return_value = query_mock
+        cast("MagicMock", query_mock.scalar).return_value = False
 
         ticker_adapter._assert_event_not_exits("AAPL")
 
@@ -177,13 +169,10 @@ class TestTickerAdapter:
         ticker_adapter: TickerAdapter,
         mock_session: Session,
     ) -> None:
-        """Test _assert_event_not_exits raises error when ticker exists."""
+        """Test _assert_event_not_exits when ticker exists."""
         query_mock = MagicMock()
-        query_mock.scalar.return_value = True
-        mock_session.query.return_value = query_mock
+        cast("MagicMock", mock_session.query).return_value = query_mock
+        cast("MagicMock", query_mock.scalar).return_value = True
 
-        with pytest.raises(
-            ticker_errors.TickerExistsError,
-            match="AAPL",
-        ):
+        with pytest.raises(ticker_errors.TickerExistsError, match="AAPL"):
             ticker_adapter._assert_event_not_exits("AAPL")

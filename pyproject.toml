@@ -83,6 +83,9 @@ split-on-trailing-comma = false
 max-args = 7
 
 [tool.mypy]
+mypy_path = "src"
+explicit_package_bases = true
+namespace_packages = true
 exclude = "venv/"
 [dependency-groups]
 dev = [

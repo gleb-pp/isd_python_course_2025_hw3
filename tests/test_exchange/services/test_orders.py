@@ -1,3 +1,4 @@
+from typing import cast
 from unittest.mock import MagicMock
 
 import pytest
@@ -14,12 +15,12 @@ class TestOrderService:
     @pytest.fixture
     def mock_order_adapter(self) -> OrderAdapter:
         """Fixture for mocked OrderAdapter."""
-        return MagicMock(spec=OrderAdapter)
+        return cast("MagicMock", MagicMock(spec=OrderAdapter))
 
     @pytest.fixture
     def mock_deal_service(self) -> DealService:
         """Fixture for mocked DealService."""
-        return MagicMock(spec=DealService)
+        return cast("MagicMock", MagicMock(spec=DealService))
 
     @pytest.fixture
     def order_service(
@@ -56,7 +57,7 @@ class TestOrderService:
     ) -> None:
         """Test creating a new order."""
         mock_order_db = MagicMock()
-        mock_order_adapter.create_order.return_value = mock_order_db
+        cast("MagicMock", mock_order_adapter.create_order).return_value = mock_order_db
 
         # mock metrics
         mock_metric = MagicMock()
@@ -69,8 +70,12 @@ class TestOrderService:
 
         order_service.create_order(sample_order)
 
-        mock_order_adapter.create_order.assert_called_once_with(sample_order)
-        mock_deal_service.search_deals.assert_called_once_with(mock_order_db)
+        cast("MagicMock", mock_order_adapter.create_order).assert_called_once_with(
+            sample_order
+        )
+        cast("MagicMock", mock_deal_service.search_deals).assert_called_once_with(
+            mock_order_db
+        )
         mock_metric.inc.assert_called_once()
 
     def test_remove_order(
@@ -82,7 +87,7 @@ class TestOrderService:
     ) -> None:
         """Test removing an existing order."""
         mock_order_db = MagicMock()
-        mock_order_adapter.get_order.return_value = mock_order_db
+        cast("MagicMock", mock_order_adapter.get_order).return_value = mock_order_db
 
         # mock metrics
         mock_metric = MagicMock()
@@ -95,6 +100,10 @@ class TestOrderService:
 
         order_service.remove_order(sample_order_id)
 
-        mock_order_adapter.get_order.assert_called_once_with(sample_order_id)
-        mock_order_adapter.delete_order.assert_called_once_with(mock_order_db)
+        cast("MagicMock", mock_order_adapter.get_order).assert_called_once_with(
+            sample_order_id
+        )
+        cast("MagicMock", mock_order_adapter.delete_order).assert_called_once_with(
+            mock_order_db
+        )
         mock_metric.inc.assert_called_once()

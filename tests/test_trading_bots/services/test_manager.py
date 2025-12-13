@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from typing import cast
 from unittest.mock import MagicMock
 
 import pytest
@@ -16,14 +17,14 @@ class TestDealService:
     @pytest.fixture
     def mock_portfolio_service(self) -> PortfolioService:
         """Mock PortfolioService."""
-        service = MagicMock(spec=PortfolioService)
+        service = cast("MagicMock", MagicMock(spec=PortfolioService))
         service.bot_id = 1
         return service
 
     @pytest.fixture
     def mock_trading_service(self) -> TradingService:
         """Mock TradingService."""
-        return MagicMock(spec=TradingService)
+        return cast("MagicMock", MagicMock(spec=TradingService))
 
     @pytest.fixture
     def deal_service(
@@ -40,7 +41,7 @@ class TestDealService:
     @pytest.fixture
     def mock_db(self) -> Session:
         """Mock database session."""
-        return MagicMock(spec=Session)
+        return cast("MagicMock", MagicMock(spec=Session))
 
     @pytest.fixture
     def sample_deal(self) -> DealResponse:
@@ -65,11 +66,13 @@ class TestDealService:
         """Test that portfolio_service is called when bot is buyer."""
         deal_service.process_deal(sample_deal, mock_db)
 
-        mock_portfolio_service.process_deal.assert_called_once_with(
+        cast("MagicMock", mock_portfolio_service.process_deal).assert_called_once_with(
             sample_deal, mock_db
         )
-        mock_trading_service.update_ticker_info.assert_called_once_with(sample_deal)
-        mock_trading_service.analyze_ticker.assert_called_once_with(
+        cast(
+            "MagicMock", mock_trading_service.update_ticker_info
+        ).assert_called_once_with(sample_deal)
+        cast("MagicMock", mock_trading_service.analyze_ticker).assert_called_once_with(
             sample_deal.ticker_name, mock_db
         )
 
@@ -87,11 +90,13 @@ class TestDealService:
 
         deal_service.process_deal(sample_deal, mock_db)
 
-        mock_portfolio_service.process_deal.assert_called_once_with(
+        cast("MagicMock", mock_portfolio_service.process_deal).assert_called_once_with(
             sample_deal, mock_db
         )
-        mock_trading_service.update_ticker_info.assert_called_once_with(sample_deal)
-        mock_trading_service.analyze_ticker.assert_called_once_with(
+        cast(
+            "MagicMock", mock_trading_service.update_ticker_info
+        ).assert_called_once_with(sample_deal)
+        cast("MagicMock", mock_trading_service.analyze_ticker).assert_called_once_with(
             sample_deal.ticker_name, mock_db
         )
 
@@ -109,8 +114,10 @@ class TestDealService:
 
         deal_service.process_deal(sample_deal, mock_db)
 
-        mock_portfolio_service.process_deal.assert_not_called()
-        mock_trading_service.update_ticker_info.assert_called_once_with(sample_deal)
-        mock_trading_service.analyze_ticker.assert_called_once_with(
+        cast("MagicMock", mock_portfolio_service.process_deal).assert_not_called()
+        cast(
+            "MagicMock", mock_trading_service.update_ticker_info
+        ).assert_called_once_with(sample_deal)
+        cast("MagicMock", mock_trading_service.analyze_ticker).assert_called_once_with(
             sample_deal.ticker_name, mock_db
         )

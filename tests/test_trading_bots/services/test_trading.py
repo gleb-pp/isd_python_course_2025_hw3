@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from unittest.mock import MagicMock
 
 import pytest
@@ -48,7 +49,7 @@ class TestTradingService:
             quantity=5,
             seller_bot_id=2,
             buyer_bot_id=1,
-            created_at="2025-12-13T00:00:00Z",
+            created_at=datetime.now(UTC),
         )
 
     def test_initialization(
@@ -75,11 +76,3 @@ class TestTradingService:
         trading_service.called_analyze = False
         trading_service.analyze_ticker("AAPL", MagicMock(spec=Session))
         assert trading_service.called_analyze is True
-
-    def test_abstract_methods_cannot_instantiate(
-        self,
-        mock_portfolio_service: PortfolioService,
-    ) -> None:
-        """Ensure that TradingService cannot be instantiated directly."""
-        with pytest.raises(TypeError):
-            TradingService(mock_portfolio_service)

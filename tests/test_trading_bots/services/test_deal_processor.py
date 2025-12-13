@@ -1,5 +1,6 @@
 import json
-from unittest.mock import MagicMock
+from typing import cast
+from unittest.mock import MagicMock, patch
 
 import pytest
 from confluent_kafka import Message
@@ -14,7 +15,7 @@ class TestDealProcessor:
     """Unit tests for DealProcessor."""
 
     @pytest.fixture
-    def mock_trading_service(self) -> DealService:
+    def mock_trading_service(self) -> MagicMock:
         """Mock DealService."""
         return MagicMock(spec=DealService)
 
@@ -25,13 +26,16 @@ class TestDealProcessor:
 
     @pytest.fixture
     def deal_processor(
-        self, mock_trading_service: DealService, mock_logger: MagicMock
+        self, mock_trading_service: MagicMock, mock_logger: MagicMock
     ) -> DealProcessor:
         """Return DealProcessor instance with mocked dependencies."""
-        return DealProcessor(trading_service=mock_trading_service, logger=mock_logger)
+        return DealProcessor(
+            trading_service=cast("DealService", mock_trading_service),
+            logger=mock_logger,
+        )
 
     @pytest.fixture
-    def mock_db(self) -> Session:
+    def mock_db(self) -> MagicMock:
         """Mock database session."""
         db = MagicMock(spec=Session)
         db.commit = MagicMock()
@@ -39,41 +43,47 @@ class TestDealProcessor:
         return db
 
     @pytest.fixture
-    def mock_msg(self) -> Message:
+    def mock_msg(self) -> MagicMock:
         """Mock Kafka message."""
         msg = MagicMock(spec=Message)
-        msg.error.return_value = False
+
+        # Явно кастим методы, чтобы mypy знал, что это mock'и
+        cast("MagicMock", msg.error).return_value = False
+        cast("MagicMock", msg.value).return_value = None
+
         return msg
 
     def test_process_kafka_deal_none_msg(
-        self, deal_processor: DealProcessor, mock_db: Session
+        self, deal_processor: DealProcessor, mock_db: MagicMock
     ) -> None:
         """Test processing when message is None."""
-        result = deal_processor.process_kafka_deal(None, mock_db)
+        result = deal_processor.process_kafka_deal(cast("Message", None), mock_db)
         assert result is False
 
     def test_process_kafka_deal_error_msg(
-        self, deal_processor: DealProcessor, mock_msg: Message, mock_db: Session
+        self, deal_processor: DealProcessor, mock_msg: MagicMock, mock_db: MagicMock
     ) -> None:
         """Test processing when message has an error."""
-        mock_msg.error.return_value = True
-        result = deal_processor.process_kafka_deal(mock_msg, mock_db)
+        cast("MagicMock", mock_msg.error).return_value = True
+
+        result = deal_processor.process_kafka_deal(cast("Message", mock_msg), mock_db)
         assert result is False
 
     def test_process_kafka_deal_none_value(
-        self, deal_processor: DealProcessor, mock_msg: Message, mock_db: Session
+        self, deal_processor: DealProcessor, mock_msg: MagicMock, mock_db: MagicMock
     ) -> None:
         """Test processing when message value is None."""
-        mock_msg.value.return_value = None
-        result = deal_processor.process_kafka_deal(mock_msg, mock_db)
+        cast("MagicMock", mock_msg.value).return_value = None
+
+        result = deal_processor.process_kafka_deal(cast("Message", mock_msg), mock_db)
         assert result is False
 
     def test_process_kafka_deal_success(
         self,
         deal_processor: DealProcessor,
-        mock_msg: Message,
-        mock_db: Session,
-        mock_trading_service: DealService,
+        mock_msg: MagicMock,
+        mock_db: MagicMock,
+        mock_trading_service: MagicMock,
     ) -> None:
         """Test successful processing of a Kafka deal message."""
         data = {
@@ -84,28 +94,31 @@ class TestDealProcessor:
             "buyer_bot_id": 2,
         }
         msg_bytes = json.dumps(data).encode("utf-8")
-        mock_msg.value.return_value = msg_bytes
+        cast("MagicMock", mock_msg.value).return_value = msg_bytes
 
-        # Мокаем DealResponse.model_validate чтобы вернуть объект
         mock_deal = MagicMock(spec=DealResponse)
-        original_model_validate = DealResponse.model_validate
-        DealResponse.model_validate = MagicMock(return_value=mock_deal)
 
-        result = deal_processor.process_kafka_deal(mock_msg, mock_db)
+        with patch.object(
+            DealResponse,
+            "model_validate",
+            MagicMock(return_value=mock_deal),
+        ) as model_validate_mock:
+            result = deal_processor.process_kafka_deal(
+                cast("Message", mock_msg), mock_db
+            )
 
-        DealResponse.model_validate.assert_called_once()
-        mock_trading_service.process_deal.assert_called_once_with(mock_deal, mock_db)
+        model_validate_mock.assert_called_once()
+        cast("MagicMock", mock_trading_service.process_deal).assert_called_once_with(
+            mock_deal, mock_db
+        )
         mock_db.commit.assert_called_once()
         assert result is True
-
-        # Восстанавливаем оригинальный метод
-        DealResponse.model_validate = original_model_validate
 
     def test_process_kafka_deal_exception(
         self,
         deal_processor: DealProcessor,
-        mock_msg: Message,
-        mock_db: Session,
+        mock_msg: MagicMock,
+        mock_db: MagicMock,
         mock_logger: MagicMock,
     ) -> None:
         """Test processing when an exception occurs."""
@@ -117,17 +130,17 @@ class TestDealProcessor:
             "buyer_bot_id": 2,
         }
         msg_bytes = json.dumps(data).encode("utf-8")
-        mock_msg.value.return_value = msg_bytes
+        cast("MagicMock", mock_msg.value).return_value = msg_bytes
 
-        # Мокаем DealResponse.model_validate чтобы вызвать исключение
-        original_model_validate = DealResponse.model_validate
-        DealResponse.model_validate = MagicMock(side_effect=Exception("Test error"))
-
-        result = deal_processor.process_kafka_deal(mock_msg, mock_db)
+        with patch.object(
+            DealResponse,
+            "model_validate",
+            MagicMock(side_effect=Exception("Test error")),
+        ):
+            result = deal_processor.process_kafka_deal(
+                cast("Message", mock_msg), mock_db
+            )
 
         mock_db.rollback.assert_called_once()
-        mock_logger.exception.assert_called_once()
+        cast("MagicMock", mock_logger.exception).assert_called_once()
         assert result is False
-
-        # Восстанавливаем оригинальный метод
-        DealResponse.model_validate = original_model_validate

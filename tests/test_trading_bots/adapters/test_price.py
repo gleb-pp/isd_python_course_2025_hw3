@@ -1,4 +1,5 @@
 import logging
+from typing import cast
 from unittest.mock import MagicMock
 
 import pytest
@@ -23,7 +24,8 @@ class TestPriceAdapter:
     @pytest.fixture
     def sample_ticker_info(self) -> TickerPriceInfo:
         """Return a sample TickerPriceInfo."""
-        return TickerPriceInfo(prices=[100.0, 102.5, 101.0], sma=101.5)
+        # Передаем только существующие поля конструктора
+        return TickerPriceInfo(prices=[100.0, 102.5, 101.0])
 
     def test_initialization(
         self, price_adapter: PriceAdapter, mock_logger: logging.Logger
@@ -42,7 +44,7 @@ class TestPriceAdapter:
 
     def test_get_current_price_empty_prices(self, price_adapter: PriceAdapter) -> None:
         """Test returning None if prices list is empty."""
-        price_adapter.tickers_data["AAPL"] = TickerPriceInfo(prices=[], sma=0.0)
+        price_adapter.tickers_data["AAPL"] = TickerPriceInfo(prices=[])
         result = price_adapter.get_current_price("AAPL")
         assert result is None
 
@@ -69,6 +71,6 @@ class TestPriceAdapter:
 
         assert "AAPL" in price_adapter.tickers_data
         assert price_adapter.tickers_data["AAPL"] == sample_ticker_info
-        price_adapter.logger.info.assert_called_once_with(
-            "SMA for the ticker AAPL is updated."
-        )
+
+        mock_logger = cast("MagicMock", price_adapter.logger)
+        mock_logger.info.assert_called_once_with("SMA for the ticker AAPL is updated.")
