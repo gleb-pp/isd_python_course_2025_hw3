@@ -5,6 +5,7 @@ from exchange.infrastructure.adapters.deals import DealAdapter
 from exchange.infrastructure.adapters.orders import OrderAdapter
 from exchange.infrastructure.db_models.orders import OrderDB, OrderType
 from exchange.infrastructure.kafka.deals_producer import DealsProducer
+from exchange.metrics import deals_total, deals_turnover_total, deals_volume_total
 
 
 class DealService:
@@ -76,4 +77,7 @@ class DealService:
             f"BOT {buyer_order.bot_id} BOUGHT: {deal_model.quantity} "
             f"{deal_model.ticker_name} @ ${deal_model.price:.2f}"
         )
+        deals_total.inc()
+        deals_volume_total.inc(quantity)
+        deals_turnover_total.inc(price * quantity)
         self.deals_producer.send_deal(DealResponse.model_validate(deal_db).model_dump())

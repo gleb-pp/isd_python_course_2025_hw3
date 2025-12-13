@@ -3,12 +3,12 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from threading import Thread
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from exchange.db import db
+from exchange.di import container
 from exchange.presentation.tickers import router as tickers_router
-
-from .di import container
 
 logging.basicConfig(
     level=logging.INFO,
@@ -34,3 +34,12 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Биржа", version="1.0", lifespan=lifespan)
 app.include_router(tickers_router)
+
+
+@app.get("/metrics")
+def metrics() -> Response:
+    """Prometheus metrics endpoint."""
+    return Response(
+        generate_latest(),
+        media_type=CONTENT_TYPE_LATEST,
+    )

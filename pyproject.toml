@@ -19,6 +19,7 @@ dependencies = [
     "sqlalchemy>=2.0.44",
     "pydantic-settings>=2.11.0",
     "confluent-kafka (>=2.12.2,<3.0.0)",
+    "prometheus_client>=0.23.1"
 ]
 
 [tool.poetry]
