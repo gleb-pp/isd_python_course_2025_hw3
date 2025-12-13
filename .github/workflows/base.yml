@@ -32,7 +32,7 @@ jobs:
           key: ${{ runner.os }}-poetry-${{ hashFiles('poetry.lock') }}
 
       - name: Install dependencies with Poetry
-        run: poetry install --no-root --with dev
+        run: poetry install --with dev
 
       - name: Check black
         run: poetry run black --check .
