@@ -4,8 +4,6 @@ from abc import ABC, abstractmethod
 from sqlalchemy.orm import Session
 
 from common.models.deals import DealResponse
-from trading_bots.common.infrastructure.adapters.price import PriceAdapter
-from trading_bots.common.services.order import OrderService
 from trading_bots.common.services.portfolio import PortfolioService
 
 
@@ -14,14 +12,12 @@ class TradingService(ABC):
 
     def __init__(
         self,
-        order_service: OrderService,
         portfolio_service: PortfolioService,
-        price_adapter: PriceAdapter,
         logger: logging.Logger | None = None,
     ) -> None:
-        self.order_service = order_service
+        self.order_service = portfolio_service.order_service
         self.portfolio_service = portfolio_service
-        self.price_adapter = price_adapter
+        self.price_adapter = portfolio_service.price_adapter
         self.logger = logger or logging.getLogger(__name__)
 
     @abstractmethod

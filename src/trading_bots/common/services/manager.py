@@ -1,9 +1,6 @@
 from sqlalchemy.orm import Session
 
 from common.models.deals import DealResponse
-from trading_bots.common.infrastructure.adapters.price import PriceAdapter
-from trading_bots.common.infrastructure.kafka.order_producer import OrderProducer
-from trading_bots.common.services.order import OrderService
 from trading_bots.common.services.portfolio import PortfolioService
 
 from .trading import TradingService
@@ -14,19 +11,12 @@ class DealService:
 
     def __init__(
         self,
-        bot_id: int,
-        order_producer: OrderProducer,
-        trading_class: type[TradingService],
+        portfolio_service: PortfolioService,
+        trading_service: TradingService,
     ) -> None:
-        self.bot_id = bot_id
-        self.order_service = OrderService(bot_id, order_producer)
-        self.price_adapter = PriceAdapter()
-        self.portfolio_service = PortfolioService(
-            bot_id, self.order_service, self.price_adapter
-        )
-        self.trading_service = trading_class(
-            self.order_service, self.portfolio_service, self.price_adapter
-        )
+        self.bot_id = portfolio_service.bot_id
+        self.portfolio_service = portfolio_service
+        self.trading_service = trading_service
 
     def process_deal(self, deal_model: DealResponse, db_conn: Session) -> None:
         """Process the incoming deal received from the exchange server."""

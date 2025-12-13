@@ -8,13 +8,11 @@ from common.settings.kafka import kafka_settings
 class OrderProducer:
     """Kafka producer for orders."""
 
-    def __init__(self) -> None:
-        self.producer = Producer(
-            {
-                "bootstrap.servers": kafka_settings.bootstrap_servers,
-                "message.timeout.ms": 5000,
-            }
-        )
+    def __init__(
+        self,
+        producer: Producer,
+    ) -> None:
+        self.producer = producer
 
     def send_create_order(self, order_data: dict) -> None:
         """Send create_order message to Kafka."""

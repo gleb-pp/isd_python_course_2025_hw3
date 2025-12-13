@@ -1,16 +1,14 @@
 import logging
 import traceback
-from random import randint
 from threading import Thread
 
 from trading_bots.common.db import db
 from trading_bots.common.infrastructure.kafka.deals_consumer import DealsConsumer
-from trading_bots.common.infrastructure.kafka.order_producer import OrderProducer
-from trading_bots.common.services.manager import DealService
 from trading_bots.mean_reversion_bot.services.trading import MeanReversionTradingService
 from trading_bots.momentum_bot.services.trading import MomentumTradingService
 from trading_bots.sma_bot.services.trading import SMATradingService
 
+from .di import container
 from .settings.bot import bot_main_settings
 
 logging.basicConfig(
@@ -34,21 +32,14 @@ def run_consumer_with_error_handling(consumer: DealsConsumer) -> None:
 if __name__ == "__main__":
     logger.info("Starting Bot...")
     db.create_tables()
-    order_producer = OrderProducer()
     match bot_main_settings.algorithm:
         case "Mean Reversion":
-            trading_service = DealService(
-                int(randint(1, 10000)), order_producer, MeanReversionTradingService
-            )
+            trading_service = container.create_deal_service(MeanReversionTradingService)
         case "Momentum":
-            trading_service = DealService(
-                int(randint(1, 10000)), order_producer, MomentumTradingService
-            )
+            trading_service = container.create_deal_service(MomentumTradingService)
         case _:
-            trading_service = DealService(
-                int(randint(1, 10000)), order_producer, SMATradingService
-            )
-    deals_consumer = DealsConsumer(trading_service)
+            trading_service = container.create_deal_service(SMATradingService)
+    deals_consumer = container.create_deals_consumer(trading_service)
     deals_consumer_thread = Thread(
         target=run_consumer_with_error_handling(deals_consumer),
         name="deals_consumer",

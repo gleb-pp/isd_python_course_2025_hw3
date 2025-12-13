@@ -17,14 +17,13 @@ class PortfolioService:
 
     def __init__(
         self,
-        bot_id: int,
         order_service: OrderService,
         price_adapter: PriceAdapter,
         logger: logging.Logger | None = None,
     ) -> None:
         self.logger = logger or logging.getLogger(__name__)
         self.money = bot_main_settings.initial_money
-        self.bot_id = bot_id
+        self.bot_id = order_service.bot_id
         self.order_service = order_service
         self.price_adapter = price_adapter
         self.deal_counter = 0
