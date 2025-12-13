@@ -26,6 +26,7 @@ dependencies = [
 [tool.poetry]
 packages = [
     {include = "exchange", from = "src"},
+    {include = "common", from = "src"},
     {include = "trading_bots", from = "src"},
 ]
 

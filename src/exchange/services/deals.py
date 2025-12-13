@@ -43,7 +43,8 @@ class DealService:
                 )
                 orders[0].quantity -= new_order.quantity
                 self.orders.db.delete(new_order)
-            elif new_order.quantity > orders[0].quantity:
+                break
+            if new_order.quantity > orders[0].quantity:
                 self._process_deal(
                     seller_order=seller_order or orders[0],
                     buyer_order=buyer_order or orders[0],
@@ -52,6 +53,7 @@ class DealService:
                 )
                 new_order.quantity -= orders[0].quantity
                 self.orders.db.delete(orders[0])
+                del orders[0]
             else:
                 self._process_deal(
                     seller_order=seller_order or orders[0],
@@ -61,6 +63,7 @@ class DealService:
                 )
                 self.orders.db.delete(new_order)
                 self.orders.db.delete(orders[0])
+                break
 
     def _process_deal(
         self, seller_order: OrderDB, buyer_order: OrderDB, price: float, quantity: int
