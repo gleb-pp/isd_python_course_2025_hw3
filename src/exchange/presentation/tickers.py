@@ -8,7 +8,7 @@ from common.models.common import Success
 from common.models.tickers import TickerBase
 from common.settings.tickers import ticker_settings
 from exchange.db import db
-from exchange.services.tickers import TickerService
+from exchange.di import container
 
 router = APIRouter(
     prefix="/tickers",
@@ -41,7 +41,7 @@ async def create_ticker(
 
     Base price must be greater than 0.
     """
-    service = TickerService(db)
+    service = container.create_ticker_service(db)
     try:
         ticker_base = TickerBase(
             name=name,
@@ -60,7 +60,7 @@ async def remove_ticker(
     db: Annotated[Session, Depends(db.get_db)],
 ) -> Success:
     """Remove the ticker with the provided name from the system."""
-    service = TickerService(db)
+    service = container.create_ticker_service(db)
     try:
         return service.remove_ticker(ticker_name)
     except ticker_errors.TickerNotFoundError as e:
@@ -72,5 +72,5 @@ async def get_active_tickers(
     db: Annotated[Session, Depends(db.get_db)],
 ) -> list[TickerBase]:
     """Get the list of active tickers (that were not deleted yet)."""
-    service = TickerService(db)
+    service = container.create_ticker_service(db)
     return service.get_active_tickers()

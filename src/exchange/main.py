@@ -1,12 +1,14 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from threading import Thread
 
 from fastapi import FastAPI
 
 from exchange.db import db
-from exchange.kafka import start_kafka
 from exchange.presentation.tickers import router as tickers_router
+
+from .di import container
 
 logging.basicConfig(
     level=logging.INFO,
@@ -21,7 +23,11 @@ logger = logging.getLogger(__name__)
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Create database tables on application startup."""
     db.create_tables()
-    start_kafka()
+    consumer = container.create_order_consumer()
+    consumer_thread = Thread(
+        target=consumer.start_consuming, name="kafka_consumer", daemon=True
+    )
+    consumer_thread.start()
     logger.info("Exchange started successfully")
     yield
 

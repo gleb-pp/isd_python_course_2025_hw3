@@ -12,14 +12,15 @@ class DealService:
 
     def __init__(
         self,
-        orders: OrderAdapter,
+        order_adapter: OrderAdapter,
         deals_producer: DealsProducer,
+        deal_adapter: DealAdapter,
         logger: logging.Logger | None = None,
     ) -> None:
         self.logger = logger or logging.getLogger(__name__)
-        self.orders = orders
+        self.orders = order_adapter
         self.deals_producer = deals_producer
-        self.deals = DealAdapter(orders.db)
+        self.deals = deal_adapter
 
     def search_deals(self, new_order: OrderDB) -> None:
         """Check if there are some orders to process."""

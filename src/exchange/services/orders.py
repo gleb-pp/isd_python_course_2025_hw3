@@ -1,8 +1,5 @@
-from sqlalchemy.orm import Session
-
 from common.models.orders import Order, OrderID
 from exchange.infrastructure.adapters.orders import OrderAdapter
-from exchange.infrastructure.kafka.deals_producer import DealsProducer
 from exchange.services.deals import DealService
 
 
@@ -11,12 +8,11 @@ class OrderService:
 
     def __init__(
         self,
-        db: Session,
-        deals_producer: DealsProducer,
+        order_adapter: OrderAdapter,
+        deal_service: DealService,
     ) -> None:
-        self.db = db
-        self.orders = OrderAdapter(db)
-        self.deal_service = DealService(self.orders, deals_producer)
+        self.orders = order_adapter
+        self.deal_service = deal_service
 
     def create_order(self, order_model: Order) -> None:
         """Create a new order in the system."""

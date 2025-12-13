@@ -11,17 +11,15 @@ from exchange.services.order_processor import OrderProcessor
 class OrderConsumer:
     """Kafka consumer for orders."""
 
-    def __init__(self, logger: logging.Logger | None = None) -> None:
+    def __init__(
+        self,
+        order_processor: OrderProcessor,
+        kafka_consumer: Consumer,
+        logger: logging.Logger | None = None,
+    ) -> None:
         self.logger = logger or logging.getLogger(__name__)
-        self.consumer = Consumer(
-            {
-                "bootstrap.servers": kafka_settings.bootstrap_servers,
-                "group.id": "stock-exchange",
-                "auto.offset.reset": "earliest",
-                "enable.auto.commit": False,
-            }
-        )
-        self.order_processor = OrderProcessor()
+        self.consumer = kafka_consumer
+        self.order_processor = order_processor
         self.running = False
 
     def start_consuming(self) -> None:

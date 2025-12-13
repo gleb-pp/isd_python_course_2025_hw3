@@ -8,9 +8,13 @@ from exchange.infrastructure.adapters.tickers import TickerAdapter
 class TickerService:
     """Service layer for the Tickers."""
 
-    def __init__(self, db: Session) -> None:
+    def __init__(
+        self,
+        db: Session,
+        ticker_adapter: TickerAdapter,
+    ) -> None:
         self.db = db
-        self.tickers = TickerAdapter(db)
+        self.tickers = ticker_adapter
 
     def create_ticker(self, ticker_base: TickerBase) -> Success:
         """Create a new ticker."""
