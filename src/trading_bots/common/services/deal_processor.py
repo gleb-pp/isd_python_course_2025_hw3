@@ -19,8 +19,13 @@ class DealProcessor:
 
     def process_kafka_deal(self, msg: Message, db_conn: Session) -> bool:
         """Get the message from kafka and process the deal."""
+        if msg is None or msg.error():
+            return False
+        msg_value = msg.value()
+        if msg_value is None:
+            return False
         try:
-            data = json.loads(msg.value().decode("utf-8"))
+            data = json.loads(msg_value.decode("utf-8"))
             deal = DealResponse.model_validate(data)
             self.trading_service.process_deal(deal, db_conn)
             db_conn.commit()

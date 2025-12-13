@@ -1,5 +1,4 @@
 import logging
-import traceback
 from threading import Thread
 
 from trading_bots.common.db import db
@@ -26,7 +25,6 @@ def run_consumer_with_error_handling(consumer: DealsConsumer) -> None:
         consumer.start_consuming()
     except Exception:
         logger.exception("Consumer crashed")
-        logger.exception(traceback.format_exc())
 
 
 if __name__ == "__main__":
@@ -41,7 +39,8 @@ if __name__ == "__main__":
             trading_service = container.create_deal_service(SMATradingService)
     deals_consumer = container.create_deals_consumer(trading_service)
     deals_consumer_thread = Thread(
-        target=run_consumer_with_error_handling(deals_consumer),
+        target=run_consumer_with_error_handling,
+        args=(deals_consumer,),
         name="deals_consumer",
         daemon=True,
     )

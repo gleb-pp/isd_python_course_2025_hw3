@@ -36,12 +36,17 @@ class OrderProcessor:
         db_conn: Session,
     ) -> bool:
         """Get the message from kafka and process it."""
+        if msg is None or msg.error():
+            return False
+        msg_value = msg.value()
+        if msg_value is None:
+            return False
         order_service = self.create_order_service(
             db_conn,
             self.deals_producer,
         )
         kafka_messages_consumed_total.labels(msg.topic()).inc()
-        data = json.loads(msg.value().decode("utf-8"))
+        data = json.loads(msg_value.decode("utf-8"))
         with order_processing_duration_seconds.time():
             try:
                 match msg.topic():

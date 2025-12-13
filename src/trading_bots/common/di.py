@@ -36,7 +36,7 @@ class Container:
             }
         )
 
-    def create_order_producer(self) -> Producer:
+    def create_order_producer(self) -> OrderProducer:
         """Create an instance of OrderProducer."""
         return OrderProducer(producer=self.create_kafka_producer())
 

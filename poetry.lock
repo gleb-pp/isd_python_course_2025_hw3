@@ -1390,6 +1390,18 @@ shellingham = ">=1.3.0"
 typing-extensions = ">=3.7.4.3"
 
 [[package]]
+name = "types-confluent-kafka"
+version = "1.4.0"
+description = "Types for Confluent Kafka"
+optional = false
+python-versions = "<3.15,>=3.9"
+groups = ["main"]
+files = [
+    {file = "types_confluent_kafka-1.4.0-py3-none-any.whl", hash = "sha256:9db22207778bb1a05cb80faf3f364086aa2c7ee9a2cf3b89e1df1f56951105c1"},
+    {file = "types_confluent_kafka-1.4.0.tar.gz", hash = "sha256:95c1e1325be480950e0f0dc6616ef7a72094b1f4947608343a17b14ce8b972b5"},
+]
+
+[[package]]
 name = "typing-extensions"
 version = "4.15.0"
 description = "Backported and Experimental Type Hints for Python 3.9+"
@@ -1710,5 +1722,5 @@ files = [
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.11"
-content-hash = "09532312a398ca9ff2f48be7348038ed8ad13b22f1a7e75d5bcbd6cadd8038e1"
+python-versions = ">=3.11,<3.15"
+content-hash = "68a3993014430059a5e6acbc853e342734a56e6cc8ce2ae26a9a53436a50ddb2"
