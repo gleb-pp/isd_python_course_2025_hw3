@@ -47,7 +47,6 @@ class TestDealProcessor:
         """Mock Kafka message."""
         msg = MagicMock(spec=Message)
 
-        # Явно кастим методы, чтобы mypy знал, что это mock'и
         cast("MagicMock", msg.error).return_value = False
         cast("MagicMock", msg.value).return_value = None
 

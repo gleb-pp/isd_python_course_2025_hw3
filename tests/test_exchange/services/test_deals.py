@@ -211,7 +211,6 @@ class TestDealService:
         """Test _process_deal full flow."""
         cast("MagicMock", mock_deal_adapter.create_deal).return_value = mock_deal_db
 
-        # mock metrics
         mock_metric = MagicMock()
         monkeypatch.setattr("exchange.services.deals.deals_total", mock_metric)
         monkeypatch.setattr("exchange.services.deals.deals_volume_total", mock_metric)

@@ -24,7 +24,6 @@ class TestPriceAdapter:
     @pytest.fixture
     def sample_ticker_info(self) -> TickerPriceInfo:
         """Return a sample TickerPriceInfo."""
-        # Передаем только существующие поля конструктора
         return TickerPriceInfo(prices=[100.0, 102.5, 101.0])
 
     def test_initialization(

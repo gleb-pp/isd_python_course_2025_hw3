@@ -83,11 +83,9 @@ class TestDealAdapter:
 
         deal_model = Deal(**modified_data)
 
-        # Используем cast для моков
         mock_session_add = cast("MagicMock", mock_session.add)
         mock_session_flush = cast("MagicMock", mock_session.flush)
 
-        # Сбрасываем вызовы, чтобы не было конфликтов
         mock_session_add.reset_mock()
         mock_session_flush.reset_mock()
 

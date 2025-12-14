@@ -59,7 +59,6 @@ class TestOrderService:
         mock_order_db = MagicMock()
         cast("MagicMock", mock_order_adapter.create_order).return_value = mock_order_db
 
-        # mock metrics
         mock_metric = MagicMock()
         monkeypatch.setattr(
             "exchange.services.orders.orders_created_total", mock_metric
@@ -89,7 +88,6 @@ class TestOrderService:
         mock_order_db = MagicMock()
         cast("MagicMock", mock_order_adapter.get_order).return_value = mock_order_db
 
-        # mock metrics
         mock_metric = MagicMock()
         monkeypatch.setattr(
             "exchange.services.orders.orders_removed_total", mock_metric
